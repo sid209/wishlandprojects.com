@@ -1,3 +1,0 @@
-# Upload this file to the ROOT of your domain (https://your-domain.com/ads.txt).
-# When AdSense gives you your publisher id, replace the line below (remove the leading #) and use your real pub id:
-# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
