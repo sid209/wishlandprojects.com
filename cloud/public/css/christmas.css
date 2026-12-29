@@ -1,0 +1,38 @@
+/* christmas.css - Santa's Gift Drop (scene 'xmas'). Scoped under .xg */
+.xg{position:absolute;inset:0;padding:0;gap:0;display:block;overflow:hidden;background:#0b1740;color:#fff;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.xg-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.xg-hud{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:6px;pointer-events:none;text-align:left}
+.xg-gifts{display:flex;gap:3px;flex-wrap:wrap;padding:5px 8px;border-radius:14px;background:rgba(8,19,58,.55);border:1.5px solid rgba(255,255,255,.35);width:max-content;max-width:210px}
+.xg-gifts img{width:18px;height:18px;object-fit:contain;transition:.25s}
+.xg-gifts img.used{opacity:.22;filter:grayscale(1);transform:scale(.8)}
+.xg-targets{display:flex;gap:6px}
+.xg-targets span{position:relative;width:40px;height:40px;border-radius:13px;background:rgba(8,19,58,.55);border:1.5px solid rgba(255,255,255,.35);display:grid;place-items:center}
+.xg-targets span img{max-width:28px;max-height:28px;object-fit:contain;opacity:.6;filter:grayscale(.6)}
+.xg-targets span.ok{background:rgba(255,217,102,.92);border-color:#fff}
+.xg-targets span.ok img{opacity:1;filter:none}
+.xg-targets i{position:absolute;right:-5px;top:-7px;width:18px;height:18px;border-radius:50%;background:#2fbf5b;color:#fff;font:700 12px/18px sans-serif;text-align:center;font-style:normal;border:1.5px solid #fff}
+.xg-toast{position:absolute;left:50%;top:32%;transform:translate(-50%,-10px);max-width:88%;padding:8px 16px;border-radius:99px;background:rgba(255,255,255,.95);color:#a3122f;font-weight:800;font-size:16px;text-align:center;line-height:1.25;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.xg-toast.on{opacity:1;transform:translate(-50%,0)}
+.xg-skip{position:absolute;right:10px;top:8px;height:30px;padding:0 12px;border-radius:99px;background:rgba(255,255,255,.88);color:#43261d;font-weight:800;font-size:12px;border:1.5px solid #43261d;cursor:pointer}
+.xg-ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(6,12,40,.6);padding:18px;z-index:5}
+.xg-ov.is-on{display:flex}
+.xg-card{width:min(100%,320px);text-align:center;padding:16px 16px 18px;border-radius:26px;background:linear-gradient(#fffdf6,#ffe9ef);color:#5b1626;border:3px solid #d8a93a;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.xg-card h2{margin:4px 0 2px;font-size:36px;line-height:1.05;color:#b3122f;font-weight:400}
+.xg-card p{margin:4px 0 12px;font-size:15px;line-height:1.35}
+.xg-santa{display:block;height:96px;margin:0 auto;filter:drop-shadow(0 6px 6px rgba(0,0,0,.25))}
+.xg-sign{display:block;width:140px;margin:-48px auto 2px}
+.xg-card .btn{margin:0 auto}.xg-card .btn img{width:24px;height:24px;object-fit:contain}
+.xg-link{display:block;margin:12px auto 0;background:none;border:0;color:#7a1c2c;font-weight:700;text-decoration:underline;font-size:14px;cursor:pointer}
+.xg-letter{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(6,12,40,.75);z-index:9}
+.xg-letter.is-open{display:flex}
+.xg-paper{position:relative;width:min(100%,340px);max-height:100%;overflow:auto;padding:22px 20px 20px;border-radius:20px;background:linear-gradient(#fffdf6,#fbeede);color:#4a2323;text-align:center;border:3px solid #d8a93a;box-shadow:0 20px 44px rgba(0,0,0,.5)}
+.xg-paper h3{margin:2px 0 8px;font-size:34px;color:#b3122f;font-weight:400;line-height:1.05}
+.xg-holly{color:#2c7a3c;font-size:18px;letter-spacing:.3em}
+.xg-msg{white-space:pre-line;font-size:17px;line-height:1.45;margin:6px 0 10px}
+.xg-sign2{margin:8px 0 14px;font-style:italic}
+.xg-close{position:absolute;right:8px;top:6px;width:36px;height:36px;border-radius:50%;border:0;background:#f3e2c7;color:#7a1c2c;font-size:22px;cursor:pointer}
+/* receiver (full screen): clear the sound/back buttons on top and the page buttons at the bottom */
+html.rcv-full .xg-hud{top:calc(62px + env(safe-area-inset-top))}
+html.rcv-full .xg-skip{top:calc(62px + env(safe-area-inset-top));right:12px}
+html.rcv-full .xg-toast{top:34%}
+html.rcv-full .xg-ov,html.rcv-full .xg-letter{padding-bottom:84px}

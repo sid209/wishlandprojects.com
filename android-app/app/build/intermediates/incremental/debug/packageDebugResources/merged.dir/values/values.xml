@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#A3123A</color>
+    <color name="wishora_dark">#2A0510</color>
+    <color name="wishora_pink">#FFD9E6</color>
+    <string name="app_name">Wishora</string>
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@color/wishora_pink</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowBackground">@color/wishora_pink</item>
+    </style>
+</resources>

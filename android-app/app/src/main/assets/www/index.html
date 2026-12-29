@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffd9e6">
+<meta name="description" content="Wishora - Create, Share, Surprise. Personalised playable wishes for the people you love.">
+<script>try{var __s=JSON.parse(localStorage.getItem("wishora.v1.settings")||"{}");document.documentElement.setAttribute("data-look",__s.look==="romantic"?"romantic":"pastel");document.documentElement.setAttribute("data-lang",__s.lang==="hi"?"hi":"en")}catch(e){document.documentElement.setAttribute("data-look","pastel");document.documentElement.setAttribute("data-lang","en")}</script>
+<title>Wishora - Create • Share • Surprise</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<!-- Fonts: optional. If offline, the CSS font stacks fall back to system script/serif fonts. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Styles (order matters) -->
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/screens.css">
+<link rel="stylesheet" href="css/wish.css">
+<link rel="stylesheet" href="css/pastel.css">
+<link rel="stylesheet" href="css/christmas.css">
+<link rel="stylesheet" href="css/ads.css">
+</head>
+<body>
+<div id="app" class="no-nav">
+  <div id="bgfx" aria-hidden="true"></div>
+  <main id="screen" tabindex="-1" aria-live="polite"></main>
+  <nav id="nav" aria-label="Main navigation"></nav>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="modal"></div>
+  <!-- Boot fallback: shown only if scripts fail to start -->
+  <div id="boot-fail" hidden>
+    <h2>Wishora could not start</h2>
+    <p>Some files did not load. Check your folder structure, then try again.</p>
+    <button onclick="location.reload()">Retry</button>
+  </div>
+</div>
+<noscript><p style="color:#fff;padding:24px">Wishora needs JavaScript enabled.</p></noscript>
+
+<!-- Scripts: plain (non-module) so the project works from file:// in TrebEdit / Acode. Order matters. -->
+<script src="js/core/util.js"></script>
+<script src="js/cloud-config.js"></script>
+<script src="js/ads-config.js"></script>
+<script src="js/core/ads.js"></script>
+<script src="js/vendor/three.r128.min.js"></script>
+<script src="js/core/store.js"></script>
+<script src="js/core/i18n.js"></script>
+<script src="js/core/qr.js"></script>
+<script src="js/core/hero3d.js"></script>
+<script src="js/core/hero3d-more.js"></script>
+<script src="js/core/art.js"></script>
+<script src="js/core/art2d.js"></script>
+<script src="data/catalog.js"></script>
+<script src="js/core/router.js"></script>
+<script src="js/core/ui.js"></script>
+<script src="js/wish-engine/security.js"></script>
+<script src="js/wish-engine/message.js"></script>
+<script src="js/wish-engine/audio.js"></script>
+<script src="js/wish-engine/fx.js"></script>
+<script src="js/wish-engine/media.js"></script>
+<script src="js/wish-engine/videoexport.js"></script>
+<script src="js/wish-engine/share.js"></script>
+<script src="js/wish-engine/words.js"></script>
+<script src="js/wish-engine/words-hi.js"></script>
+  <script src="js/wish-engine/scenes.js"></script>
+<script src="js/wish-engine/kawaii-animals.js"></script>
+  <script src="js/wish-engine/kawaii3d.js"></script>
+  <script src="js/wish-engine/kawaii.js"></script>
+  <script src="js/wish-engine/christmas.js"></script>
+  <script src="js/wish-engine/inlineedit.js"></script>
+  <script src="js/wish-engine/engine.js"></script>
+<script src="js/core/cloud.js"></script>
+<script src="js/core/geo.js"></script>
+<script src="js/core/crash.js"></script>
+<script src="js/core/wishes.js"></script>
+<script src="js/screens/splash.js"></script>
+<script src="js/screens/auth.js"></script>
+<script src="js/screens/home.js"></script>
+<script src="js/screens/themes.js"></script>
+<script src="js/screens/create.js"></script>
+<script src="js/screens/preview.js"></script>
+<script src="js/screens/play.js"></script>
+<script src="js/screens/mywishes.js"></script>
+<script src="js/screens/settings.js"></script>
+<script src="js/screens/guide.js"></script>
+<script src="js/screens/tour.js"></script>
+<script src="js/core/app.js"></script>
+<script>
+  // Boot watchdog: if app.js did not finish starting, show a retry screen.
+  setTimeout(function () {
+    if (!window.W || !W.booted) {
+      var f = document.getElementById('boot-fail'); if (f) f.hidden = false;
+    }
+  }, 6000);
+</script>
+</body>
+</html>
