@@ -65,6 +65,85 @@ a.btn{
   transition:transform .2s ease;
 }
 a.btn:hover{transform:translateY(-2px);}
+.more{
+  margin-top:34px;
+  padding-top:24px;
+  border-top:1px solid rgba(255,214,102,.22);
+}
+.more-label{
+  display:block;
+  margin-bottom:14px;
+  font-size:.72rem;
+  font-weight:600;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:rgba(255,244,226,.62);
+}
+a.project{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  padding:16px 18px;
+  border-radius:20px;
+  text-align:left;
+  text-decoration:none;
+  color:var(--ivory);
+  background:rgba(255,244,226,.06);
+  border:1px solid rgba(255,214,102,.26);
+  transition:transform .2s ease,background .2s ease,border-color .2s ease;
+}
+a.project:hover{
+  transform:translateY(-2px);
+  background:rgba(255,244,226,.1);
+  border-color:rgba(255,214,102,.55);
+}
+.project-icon{
+  flex:none;
+  width:48px;
+  height:48px;
+  display:grid;
+  place-items:center;
+  border-radius:14px;
+  font-size:1.45rem;
+  background:linear-gradient(180deg,#1d3a6e,#0b1138);
+  border:1px solid rgba(255,214,102,.35);
+}
+.project-text{
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+}
+.project-text strong{
+  font-family:var(--font-display);
+  font-size:1.22rem;
+  font-weight:700;
+  letter-spacing:.2px;
+  color:#ffe6a8;
+}
+.project-text small{
+  font-size:.82rem;
+  line-height:1.45;
+  color:rgba(255,244,226,.78);
+}
+.project-arrow{
+  flex:none;
+  font-size:1.25rem;
+  color:#ffd45c;
+  transition:transform .2s ease;
+}
+a.project:hover .project-arrow{transform:translateX(3px);}
+@media (max-width:520px){
+  body{padding:16px}
+  .card{padding:38px 22px;border-radius:26px}
+  h1{font-size:2.7rem}
+  .tagline{font-size:1.45rem}
+  a.btn{padding:13px 34px}
+  a.project{gap:12px;padding:14px}
+  .project-icon{width:42px;height:42px;font-size:1.25rem}
+  .project-text strong{font-size:1.08rem}
+}
 </style>
 </head>
 <body>
@@ -73,6 +152,17 @@ a.btn:hover{transform:translateY(-2px);}
 <p class="tagline">Create, share, surprise</p>
 <p class="lead">Click below to go to the Wishora app.</p>
 <a class="btn" href="/wishora/">Open Wishora</a>
+<div class="more">
+  <span class="more-label">More from Wishland</span>
+  <a class="project" href="/island-newyear/">
+    <span class="project-icon" aria-hidden="true">🌴</span>
+    <span class="project-text">
+      <strong>Island New Year 2027</strong>
+      <small>A little island, just for us — add your photos, names and letter.</small>
+    </span>
+    <span class="project-arrow" aria-hidden="true">→</span>
+  </a>
+</div>
 </main>
 </body>
 </html>
