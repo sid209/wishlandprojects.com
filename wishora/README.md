@@ -2,7 +2,9 @@
 
 ## v7.40 - New Year and Island New Year playable themes (first two in the theme list)
 - New themes: **New Year** (fireworks story: PIN -> match -> fuse -> rocket -> midnight show -> photos -> letter -> video) and **Island New Year** (3D island game). Both run in a full-screen embedded page.
-- New Year works like every other theme: theme tile + icon, palette, colours from the Colours panel (applied inside the theme), "Edit this page" pencils, "New Year" tab in Advanced (show title, year, 4-digit PIN, letter message, sign-off, YouTube video), Add page, final page.
+- New Year works like every other theme: theme tile + icon, palette, colours from the Colours panel (applied inside the theme), "Edit this page" pencils, "New Year" tab in Advanced (show title, year, 4-digit PIN, letter message, sign-off, YouTube video, photo display style / frame / captions / caption word), Add page, final page.
+- The app's photo settings now apply inside the New Year game too: display style (Polaroids / Slider / Photo book / 3D ring), frame (none / gold / white / rose), captions and the caption word (on the photo page; frames also on the rope photos).
+- **Ask once on create:** when the user starts to create with the New Year theme (Create page, Use This Template, Use this theme, or the preview), the app asks the New Year theme settings once (PIN, show year, show title, photo style, frame, captions) and saves them to `custom.ny` / `custom.photo`; a "New Year theme" box on the Create page shows the current values and can reopen the sheet. "Use this theme" carries the chosen theme into Create.
 - Files: `themes/newyear/*`, `island-newyear/*` (copies under the app), `js/wish-engine/newyear-scenes.js` (scenes `nyfire`, `island`), `css/newyear.css`. Registered in `catalog.js`, `engine.js` (`ALL_SCENES`, `custom.ny`), `inlineedit.js`, `index.html`, `service-worker.js`.
 - Tests: 13 themes, 117 templates (9 occasions x 13 themes), service worker `wishora-v7-40`.
 

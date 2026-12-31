@@ -89,6 +89,17 @@
       return '<h4 class="ed-h">YouTube song / video</h4><input class="input sm" data-yt inputmode="url" placeholder="https://youtu.be/..." value="' + (draft.data.youtube ? esc('https://youtu.be/' + draft.data.youtube.id) : '') + '"><p class="muted small" data-yts>Paste a YouTube link: the video plays on this page (needs internet).</p>';
     }
     function signoffField() { return '<label class="ed-f"><span>Sign-off</span><input class="input sm" data-so maxlength="60" value="' + esc(draft.data.signoff || '') + '"></label>'; }
+    function photoListHtml(PH, mx) {
+      return '<h4 class="ed-h">Your photos (' + PH.length + ' / ' + mx + ')</h4><div class="ed-ph">' + PH.map(function (u, i) { return '<div class="ed-th"><img src="' + u + '" alt="Photo ' + (i + 1) + '"><button type="button" data-phdel="' + i + '" aria-label="Remove photo ' + (i + 1) + '">&times;</button></div>'; }).join('') +
+        (PH.length < mx ? '<label class="ed-add fpick">+<small>Add photo</small><input type="file" class="fpick-in" data-phfile accept="image/*" multiple></label>' : '') + '</div>';
+    }
+    function photoStyleHtml() {
+      var ps = [['auto', 'Theme default'], ['polaroid', 'Polaroids'], ['carousel', 'Slider'], ['book', 'Photo book'], ['orbit', '3D ring']], fr = [['none', 'No frame'], ['gold', 'Gold'], ['white', 'White'], ['rose', 'Rose']];
+      return '<h4 class="ed-h">Photo display style</h4><div class="chips wrapc">' + ps.map(function (x) { return '<button type="button" class="chip' + (cu.photo.style === x[0] ? ' on' : '') + '" data-ps="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+        '<h4 class="ed-h">Photo frame</h4><div class="chips wrapc">' + fr.map(function (x) { return '<button type="button" class="chip' + (cu.photo.frame === x[0] ? ' on' : '') + '" data-pf="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+        '<h4 class="ed-h">Captions</h4><label class="chk"><input type="checkbox" data-pcap' + (cu.photo.captions ? ' checked' : '') + '><span class="box">' + ic('check', 16) + '</span><span>Show captions</span></label>' +
+        '<label class="ed-f"><span>Caption word (e.g. Memory, Moment, Us)</span><input class="input sm" data-cap maxlength="20" value="' + esc(cu.photo.label) + '"></label>';
+    }
     function sceneSection(type) {
       var intro = '<p class="muted small">Change the words on this page. Empty = automatic.</p>';
       if (type === 'letter') return '<p class="muted small">Choose how the letter looks and the sign-off. The message itself is written on the Create page.</p>' + signoffField() + letterPick();
@@ -121,7 +132,8 @@
           '<label class="ed-f"><span>Big show title (stamped over the clock)</span><input class="input sm" data-ny="title" maxlength="30" value="' + esc(ny.title || '') + '" placeholder="Happy New Year"></label>' +
           '<label class="ed-f"><span>Show year</span><input class="input sm" data-ny="year" inputmode="numeric" maxlength="4" value="' + esc(ny.year || defYear) + '" placeholder="' + esc(defYear) + '"></label>' +
           '<label class="ed-f"><span>4-digit PIN to open the story</span><input class="input sm" data-ny="pin" inputmode="numeric" maxlength="4" value="' + esc(ny.pin || '2027') + '" placeholder="2027"></label>' +
-          signoffField() + songBlock();
+          signoffField() + songBlock() +
+          '<h4 class="ed-h">Photos</h4>' + photoListHtml(draft.data.photos || [], W.photos.config.max) + photoStyleHtml();
       }
       if (t === 'texts') {
         var last = '';
@@ -132,15 +144,8 @@
         }).join('');
       }
       if (t === 'photos' || t === 'flipbook') {
-        var ps = [['auto', 'Theme default'], ['polaroid', 'Polaroids'], ['carousel', 'Slider'], ['book', 'Photo book'], ['orbit', '3D ring']], fr = [['none', 'No frame'], ['gold', 'Gold'], ['white', 'White'], ['rose', 'Rose']];
         var PH = draft.data.photos || [], mx = W.photos.config.max;
-        return '<h4 class="ed-h">Your photos (' + PH.length + ' / ' + mx + ')</h4><div class="ed-ph">' + PH.map(function (u, i) { return '<div class="ed-th"><img src="' + u + '" alt="Photo ' + (i + 1) + '"><button type="button" data-phdel="' + i + '" aria-label="Remove photo ' + (i + 1) + '">&times;</button></div>'; }).join('') +
-          (PH.length < mx ? '<label class="ed-add fpick">+<small>Add photo</small><input type="file" class="fpick-in" data-phfile accept="image/*" multiple></label>' : '') + '</div>' +
-          '<p class="muted small">JPG, PNG or WebP. Photos are resized to save space.</p>' +
-          '<h4 class="ed-h">Display style</h4><div class="chips wrapc">' + ps.map(function (x) { return '<button type="button" class="chip' + (cu.photo.style === x[0] ? ' on' : '') + '" data-ps="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
-          '<h4 class="ed-h">Photo frame</h4><div class="chips wrapc">' + fr.map(function (x) { return '<button type="button" class="chip' + (cu.photo.frame === x[0] ? ' on' : '') + '" data-pf="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
-          '<h4 class="ed-h">Captions</h4><label class="chk"><input type="checkbox" data-pcap' + (cu.photo.captions ? ' checked' : '') + '><span class="box">' + ic('check', 16) + '</span><span>Show captions</span></label>' +
-          '<label class="ed-f"><span>Caption word (e.g. Memory, Moment, Us)</span><input class="input sm" data-cap maxlength="20" value="' + esc(cu.photo.label) + '"></label>';
+        return photoListHtml(PH, mx) + '<p class="muted small">JPG, PNG or WebP. Photos are resized to save space.</p>' + photoStyleHtml();
       }
       if (t === 'scenes') {
         var pgs = pagesNow(), NEED = { photos: 'needs photos', flipbook: 'needs photos', voice: 'needs a voice message' }, rest = W.engine.ALL_SCENES.filter(function (s) { return s !== 'board' && pgs.indexOf(s) < 0; });
@@ -209,7 +214,52 @@
     api = W.sheet.open({ title: mode === 'advanced' ? 'Advanced: colours and pages' : 'Edit this page', body: '' }); draw();
   }
 
-  W.editor = { open: openEdit, SCENE_NAMES: SCENE_NAMES };
+  /** Ask the New Year theme settings ONCE, when the user starts to create with the New Year theme.
+      The theme needs a few things the normal form does not ask: the PIN that opens the story, the show
+      year + big show title, and the photo page look (style, frame, captions). */
+  function askNewYear(draft, onDone) {
+    if (!draft || draft.themeId !== 'fireworks') { if (onDone) onDone(); return; }
+    var cu = W.engine.normCustom(draft.data.custom);
+    var ny = cu.ny || {}, defYear = String(new Date().getFullYear() + 1);
+    var ps = [['auto', 'Theme default'], ['polaroid', 'Polaroids'], ['carousel', 'Slider'], ['book', 'Photo book'], ['orbit', '3D ring']];
+    var fr = [['none', 'No frame'], ['gold', 'Gold'], ['white', 'White'], ['rose', 'Rose']];
+    var st = { ny: { pin: ny.pin || '2027', year: ny.year || defYear, title: ny.title || '' }, photo: { style: cu.photo.style || 'auto', frame: cu.photo.frame || 'none', captions: cu.photo.captions !== false, label: cu.photo.label || 'Memory' } };
+    var closed = false, api;
+    function finish(save) {
+      if (closed) return; closed = true;
+      if (save) {
+        cu.ny = st.ny; cu.photo = st.photo;
+        var out = W.engine.normCustom(cu); draft.data.custom = out;
+      }
+      draft.nyAsked = true;
+      W.wishes.draft.set(draft);
+      if (api) api.close();
+      if (onDone) onDone();
+    }
+    var h = '<p class="muted small" style="margin-bottom:10px">You picked the <b>New Year</b> theme. Tell us the few things this theme needs - you can change them later in <b>Edit &rarr; New Year</b>.</p>' +
+      '<label class="ed-f"><span>4-digit PIN to open the story</span><input class="input sm" id="ny-pin" inputmode="numeric" maxlength="4" value="' + esc(st.ny.pin) + '" placeholder="2027"></label>' +
+      '<label class="ed-f"><span>Big show title (stamped over the clock)</span><input class="input sm" id="ny-title" maxlength="30" value="' + esc(st.ny.title) + '" placeholder="Happy New Year"></label>' +
+      '<label class="ed-f"><span>Show year</span><input class="input sm" id="ny-year" inputmode="numeric" maxlength="4" value="' + esc(st.ny.year) + '" placeholder="' + esc(defYear) + '"></label>' +
+      '<h4 class="ed-h">Photo display style</h4><div class="chips wrapc" id="ny-ps">' + ps.map(function (x) { return '<button type="button" class="chip' + (st.photo.style === x[0] ? ' on' : '') + '" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<h4 class="ed-h">Photo frame</h4><div class="chips wrapc" id="ny-pf">' + fr.map(function (x) { return '<button type="button" class="chip' + (st.photo.frame === x[0] ? ' on' : '') + '" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<h4 class="ed-h">Captions</h4><label class="chk"><input type="checkbox" id="ny-pcap"' + (st.photo.captions ? ' checked' : '') + '><span class="box">' + ic('check', 16) + '</span><span>Show captions</span></label>' +
+      '<label class="ed-f"><span>Caption word (e.g. Memory, Moment, Us)</span><input class="input sm" id="ny-cap" maxlength="20" value="' + esc(st.photo.label) + '"></label>' +
+      '<div class="act-row" style="margin-top:12px"><button class="btn btn-ghost" id="ny-skip" type="button">Skip</button><button class="btn btn-gold" id="ny-save" type="button">' + ic('check', 18) + ' Save</button></div>';
+    api = W.sheet.open({ title: 'New Year theme settings', body: h, onClose: function () { finish(false); } });
+    api.body.querySelector('#ny-pin').oninput = function () { this.value = this.value.replace(/\D/g, '').slice(0, 4); st.ny.pin = this.value; };
+    api.body.querySelector('#ny-year').oninput = function () { this.value = this.value.replace(/\D/g, '').slice(0, 4); st.ny.year = this.value; };
+    api.body.querySelector('#ny-title').oninput = function () { st.ny.title = this.value.replace(/[<>]/g, '').trim(); };
+    function pickGroup(sel, key) { W.$$(sel + ' .chip', api.body).forEach(function (b) { b.onclick = function () { W.$$(sel + ' .chip', api.body).forEach(function (x) { x.classList.toggle('on', x === b); }); st.photo[key] = b.dataset.v; }; }); }
+    pickGroup('#ny-ps', 'style'); pickGroup('#ny-pf', 'frame');
+    api.body.querySelector('#ny-pcap').onchange = function () { st.photo.captions = this.checked; };
+    api.body.querySelector('#ny-cap').oninput = function () { st.photo.label = this.value.trim() || 'Memory'; };
+    api.body.querySelector('#ny-save').onclick = function () { finish(true); };
+    api.body.querySelector('#ny-skip').onclick = function () { finish(false); };
+  }
+  /* Should the New Year settings be asked for this draft? (once per new wish) */
+  function nyNeedsAsk(draft) { return !!(draft && draft.themeId === 'fireworks' && !draft.nyAsked && !draft.editId); }
+
+  W.editor = { open: openEdit, askNY: askNewYear, nyNeedsAsk: nyNeedsAsk, SCENE_NAMES: SCENE_NAMES };
 
   /* ================= /themes (after details; can create) ================= */
   W.router.add('/themes', function (root) {
@@ -238,7 +288,11 @@
       W.$$('[data-a]', body).forEach(function (b) { b.onclick = function () { choose(order[(i + +b.dataset.a + order.length) % order.length]); }; });
       W.$$('[data-th]', body).forEach(function (b) { b.onclick = function () { choose(b.dataset.th); }; });
       W.$('[data-prev]', body).onclick = function () { W.router.go('/preview'); };
-      W.$('#use', body).onclick = function () { W.router.go('/preview'); };
+      W.$('#use', body).onclick = function () {
+        /* New Year theme: ask the theme settings once before the preview */
+        if (nyNeedsAsk(d)) askNewYear(d, function () { W.router.go('/preview'); });
+        else W.router.go('/preview');
+      };
       var mt = W.$('#more-th', body); if (mt) mt.onclick = function () { showAll = true; draw(); };
       var kp = W.$('[data-kwp]', body); if (kp) kp.appendChild(W.kawaii.portrait(W.kawaii.normalise(d.data.kawaii).animal, 96));
       if (W.hero3d) { try { cleanup.push(W.hero3d.cards(body)); } catch (e) { console.warn(e); } }
@@ -271,7 +325,13 @@
       W.$$('[data-oc]', body).forEach(function (b) { b.onclick = function () { occId = b.dataset.oc; draw(); }; });
       var play = function () { W.router.go('/demo/' + occId + '-' + tid); };
       W.$('[data-prev]', body).onclick = play; W.$('#pv', body).onclick = play;
-      W.$('#use', body).onclick = function () { W.router.go('/create'); };
+      W.$('#use', body).onclick = function () {
+        /* Use this theme: carry the chosen theme into the Create flow */
+        var d = W.wishes.draft.get();
+        if (d && !d.editId) { d.themeId = tid; if (C.theme(tid)) d.data.music = C.theme(tid).music || d.data.music; W.wishes.draft.set(d); }
+        else W.store.set('pendingTheme', tid);
+        W.router.go('/create');
+      };
       var kp = W.$('[data-kwp]', body); if (kp) kp.appendChild(W.kawaii.portrait('puppy', 96));
       if (W.hero3d) { try { cleanup.push(W.hero3d.cards(body)); } catch (e) { console.warn(e); } }
       if (W.tilt) W.$$('.tilt', body).forEach(function (n) { cleanup.push(W.tilt(n)); });

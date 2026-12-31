@@ -46,10 +46,11 @@
     var pal = Object.assign({}, th.pal || {}, cu.pal || {});
     return frameScene(c, {
       title: 'New Year fireworks game',
-      src: 'themes/newyear/index.html?v=740',
+      src: 'themes/newyear/index.html?v=741',
       onLoad: function (fr, data) {
         var win = fr.contentWindow;
         var photos = (Array.isArray(data.photos) ? data.photos : []).filter(function (p) { return typeof p === 'string' && p; }).slice(0, 8);
+        var cp = cu.photo || {};
         var cfg = {
           pin: ny.pin || '2027',
           name: v(data.recipient, 40) || 'Friend',
@@ -62,7 +63,10 @@
           video: '',
           youtube: data.youtube && data.youtube.id ? 'https://www.youtube.com/watch?v=' + data.youtube.id : '',
           pal: pal,
-          showSetup: false
+          showSetup: false,
+          /* Photo page settings from the app's photo panel: display style, frame, captions + caption word. */
+          photo: { style: cp.style || 'auto', frame: cp.frame || 'none', captions: cp.captions !== false, label: cp.label || 'Memory' },
+          themePhotoStyle: (th && th.photoStyle) || 'polaroid'
         };
         try { win.postMessage({ type: 'nyfire:config', config: cfg }, '*'); } catch (e) { }
       }

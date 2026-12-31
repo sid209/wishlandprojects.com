@@ -6,6 +6,7 @@
 
   var A = window.NYArt, Show = window.NYShow;
   function el(html) { var d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; }
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
   function youtubeId(u) { var m = String(u || '').match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/); return m ? m[1] : ''; }
 
   /* Theme colours from the app's customise panel (optional). Sets CSS variables used by style.css. */
@@ -29,9 +30,19 @@
     document.documentElement.classList.add('ny-pal');
   }
 
+  var FRAME_COLORS = { gold: '#e8b94a', white: '#ffffff', rose: '#ff8fb1' };
+  function normPhoto(p, themeDefault) {
+    p = p && typeof p === 'object' ? p : {};
+    var style = ['auto', 'polaroid', 'carousel', 'book', 'orbit'].indexOf(p.style) >= 0 ? p.style : 'auto';
+    var frame = ['none', 'gold', 'white', 'rose'].indexOf(p.frame) >= 0 ? p.frame : 'none';
+    var label = typeof p.label === 'string' && p.label.trim() ? p.label.trim().slice(0, 20) : 'Memory';
+    return { style: style === 'auto' ? (themeDefault || 'polaroid') : style, frame: frame, captions: p.captions !== false, label: label };
+  }
+
   function mount(root, data) {
-    var cfg = Object.assign({ pin: '2027', name: '', sender: '', year: '2027', message: '', photos: [], video: '', youtube: '', signoff: '', title: '', showSetup: true, pal: null }, data || {});
+    var cfg = Object.assign({ pin: '2027', name: '', sender: '', year: '2027', message: '', photos: [], video: '', youtube: '', signoff: '', title: '', showSetup: true, pal: null, photo: null, themePhotoStyle: 'polaroid' }, data || {});
     cfg.photos = (cfg.photos || []).slice(0, 8);
+    cfg.photo = normPhoto(cfg.photo, cfg.themePhotoStyle);
     applyPal(cfg.pal);
     var stage = el('<div class="stage"><canvas class="fx"></canvas></div>');
     root.innerHTML = ''; root.appendChild(stage);
@@ -203,8 +214,10 @@
         var src = cfg.photos[n], w = Math.min(130, W * .36), h = w * 1.3;
         var pic = src ? '<image href="' + String(src).replace(/&/g, '&amp;').replace(/"/g, '%22') + '" x="' + (-w / 2 + 6) + '" y="6" width="' + (w - 12) + '" height="' + (h - 22) + '" preserveAspectRatio="xMidYMid slice"/>'
           : '<rect x="' + (-w / 2 + 6) + '" y="6" width="' + (w - 12) + '" height="' + (h - 22) + '" fill="#262b5c"/><text y="' + (h * .48) + '" text-anchor="middle" font-size="26" fill="#ff8fab">♥</text>';
+        var fc = FRAME_COLORS[cfg.photo.frame];
+        var frameR = (fc && src) ? '<rect x="' + (-w / 2 + 6) + '" y="6" width="' + (w - 12) + '" height="' + (h - 22) + '" fill="none" stroke="' + fc + '" stroke-width="' + (cfg.photo.frame === 'white' ? 5 : 3) + '"/>' : '';
         return '<g transform="translate(' + x + ' ' + y + ')"><g class="hang" data-x="' + x + '"><g class="sway ' + cls + '"><path d="M0 -' + y + ' V0" stroke="#c9a86a" stroke-width="1.2"/><circle cy="' + h / 2 + '" r="' + w + '" fill="url(#glow)"/>' +
-          '<rect x="' + (-w / 2) + '" width="' + w + '" height="' + h + '" rx="4" fill="#fdf8ee"/>' + pic +
+          '<rect x="' + (-w / 2) + '" width="' + w + '" height="' + h + '" rx="4" fill="#fdf8ee"/>' + pic + frameR +
           '<rect x="-7" y="-5" width="14" height="12" rx="2" fill="#d99f2b"/></g></g></g>';
       }
       var rope = function (color, width, extra) { return '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + width + '" stroke-linecap="round" ' + (extra || '') + '/>'; };
@@ -311,8 +324,11 @@
       page.addEventListener('pointerdown', function (e) { if (show && !e.target.closest('button')) { var s = stage.getBoundingClientRect(); show.tap(e.clientX - s.left, e.clientY - s.top); } });
     }
 
-    /* ---------- blind papers that burn away from where the lit match is held ---------- */
-    function burnReveal(page, content, targets, done) {
+    /* ---------- blind papers that burn away from where the lit match is held ----------
+       opts (optional): { only: index } - only that paper can be burned right now (photo book pages);
+                        { onDone: function (index) } - called when that paper is fully burnt. */
+    function burnReveal(page, content, targets, done, opts) {
+      opts = opts || {};
       var play = el('<div class="play"><div class="under"></div></div>'); page.appendChild(play);
       var under = play.firstChild; under.appendChild(content);
       var W = play.clientWidth, H = play.clientHeight, left = targets.length;
@@ -349,8 +365,9 @@
       frameHook = function (dt, now) {
         match.draw();
         var s = stage.getBoundingClientRect(), o = match.offset(), hx = match.pos.x + o.x, hy = match.pos.y + o.y, burning = false;
-        papers.forEach(function (p) {
+        papers.forEach(function (p, idx) {
           if (p.done) return;
+          if (opts.only != null && idx !== opts.only) return;
           var b = p.c.getBoundingClientRect(), bx = b.left - s.left, by = b.top - s.top;
           if (!p.at) {
             var x = hx - bx, y = hy - by, inside = !match.off && match.lit && x > 12 && x < p.w - 12 && y > 12 && y < p.h - 12;
@@ -366,28 +383,48 @@
           }
           if (p.r > p.far) {
             p.done = true; p.c.remove(); left--;
+            if (opts.onDone) { try { opts.onDone(idx); } catch (e) { } }
             if (!left) { match.hide(); play.classList.add('open'); done(); }
           }
         });
         if (burning) S.loop('burn', .25);
       };
+      return { play: play, match: match };
     }
 
-    /* ---------- 4. photos: each has its own paper ---------- */
+    /* ---------- 4. photos: each has its own paper (style, frame and captions follow the app's photo settings) ---------- */
     function photoPage(page) {
-      var grid = el('<div class="grid"></div>'), targets = [];
+      var cp = cfg.photo, style = cp.style, frame = cp.frame, cap = cp.captions ? cp.label : '', capCls = frame !== 'none' ? ' pf-' + frame : '';
+      var grid = el('<div class="grid g-' + style + '"></div>'), targets = [], cards = [];
+      if (style === 'orbit') { var ring = el('<div class="ring"></div>'); grid.appendChild(ring); }
       for (var i = 0; i < 4; i++) (function (i) {
         var src = cfg.photos[i + 4];
-        var c = el('<div class="pola" style="--r:' + [-2, 2, 2, -2][i] + 'deg"><span></span></div>');
+        var c = el('<div class="pola' + capCls + (style === 'book' ? ' bpage' + (i === 0 ? ' cur' : '') : '') + '" style="--r:' + (style === 'polaroid' ? [-2, 2, 2, -2][i] : 0) + 'deg"><span></span>' + (cap && src ? '<em class="pcap">' + esc(cap) + ' ' + (i + 1) + '</em>' : '') + '</div>');
+        if (style === 'orbit') c.style.transform = 'rotateY(' + (i * 90) + 'deg) translateZ(150px)';
         if (src) {
           c.firstChild.style.backgroundImage = 'url("' + String(src).replace(/"/g, '%22') + '")';
           c.onclick = function () { if (c.querySelector('.blind')) return; var z = el('<div class="zoom"></div>'); z.style.backgroundImage = c.firstChild.style.backgroundImage; z.onclick = function () { z.remove(); }; page.appendChild(z); };
         } else c.firstChild.textContent = '';
-        grid.appendChild(c); targets.push({ node: c });
+        (style === 'orbit' ? grid.firstChild : grid).appendChild(c); targets.push({ node: c }); cards.push(c);
       })(i);
-      var next;
-      burnReveal(page, grid, targets, function () { next.hidden = false; });
-      next = nextBtn(page, 'Next ›', letterPage); next.hidden = true;
+      if (style === 'carousel') grid.appendChild(el('<p class="phint">Swipe the photos &rsaquo;</p>'));
+      if (style === 'book') {
+        grid.appendChild(el('<p class="phint">Tap/light each page &rsaquo;</p>'));
+        var opts = { only: 0, onDone: function (idx) { cards[idx].classList.remove('cur'); if (cards[idx + 1]) { cards[idx + 1].classList.add('cur'); opts.only = idx + 1; } } };
+        var next;
+        burnReveal(page, grid, targets, function () { next.hidden = false; }, opts);
+        next = nextBtn(page, 'Next ›', letterPage); next.hidden = true;
+        return;
+      }
+      var next2;
+      var rv = burnReveal(page, grid, targets, function () { next2.hidden = false; });
+      if (style === 'orbit' && rv) {
+        /* hold the pointer down (dragging the match) to pause the ring, so a photo can be burned */
+        rv.play.addEventListener('pointerdown', function () { grid.classList.add('paused'); });
+        window.addEventListener('pointerup', function () { grid.classList.remove('paused'); });
+        window.addEventListener('pointercancel', function () { grid.classList.remove('paused'); });
+      }
+      next2 = nextBtn(page, 'Next ›', letterPage); next2.hidden = true;
     }
 
     /* ---------- 5. letter ---------- */

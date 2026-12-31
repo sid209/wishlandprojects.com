@@ -108,6 +108,12 @@ module.exports = {
       nyc2.ny.pin === '2468' && Object.keys(W.engine.normCustom({}).ny).length === 0);
     ctx.check('fireworks theme builds its New Year page + board',
       JSON.stringify(B('newyear', 'fireworks', DATA_OK).scenes) === JSON.stringify(['nyfire', 'board']));
+    /* New Year scene is a full-screen embedded theme; photo + ny settings are part of custom */
+    const nyScene = W.scenes.nyfire({ data: Object.assign({}, DATA_OK, { custom: W.engine.normCustom({ photo: { style: 'carousel', frame: 'gold', label: 'Moments' }, ny: { pin: '2468' } }) }), theme: W.catalog.theme('fireworks') });
+    ctx.check('nyfire scene builds a full-screen frame with destroy()', !!(nyScene && nyScene.el && typeof nyScene.destroy === 'function'));
+    const nycp = W.engine.normCustom({ photo: { style: 'book', frame: 'rose', captions: false, label: 'Us' } });
+    ctx.check('photo display style / frame / captions are kept for the New Year theme',
+      nycp.photo.style === 'book' && nycp.photo.frame === 'rose' && nycp.photo.captions === false && nycp.photo.label === 'Us');
     const skipBuild = B('birthday', 'pastel', {
       recipient: 'Riya',
       custom: { skip: ['celebration'] }
