@@ -15,8 +15,8 @@ module.exports = {
     ctx.check('catalog.validate() reports zero problems', C.validate().length === 0, JSON.stringify(C.validate()));
     const occKeys = Object.keys(C.occasions);
     ctx.check('9 occasions present', occKeys.length === 9, occKeys.join(','));
-    ctx.check('11 themes present', Object.keys(C.themes).length === 11);
-    ctx.check('99 templates (9 occasions x 11 themes)', Object.keys(C.templates).length === 99, Object.keys(C.templates).length);
+    ctx.check('13 themes present', Object.keys(C.themes).length === 13);
+    ctx.check('117 templates (9 occasions x 13 themes)', Object.keys(C.templates).length === 117, Object.keys(C.templates).length);
     ctx.check('every template sceneSet exists', Object.values(C.templates).every(t => !!C.sceneSets[t.sceneSet]));
     ctx.check('every scene in every set is a function in W.scenes',
       Object.keys(C.sceneSets).every(set => C.sceneSets[set].every(s => typeof W.scenes[s] === 'function')),
@@ -83,7 +83,7 @@ module.exports = {
     /* ---- service worker: shell entries all exist, cache version current ---- */
     const sw = fs.readFileSync(path.join(ROOT, 'service-worker.js'), 'utf8');
     const ver = sw.match(/CACHE_VERSION = '([^']+)'/);
-    ctx.check('service-worker CACHE_VERSION is wishora-v7-39', !!ver && ver[1] === 'wishora-v7-39', ver && ver[1]);
+    ctx.check('service-worker CACHE_VERSION is wishora-v7-40', !!ver && ver[1] === 'wishora-v7-40', ver && ver[1]);
     const shellBlock = sw.slice(sw.indexOf('const SHELL'), sw.indexOf('];', sw.indexOf('const SHELL')));
     const shell = [...shellBlock.matchAll(/'([^']+)'/g)].map(x => x[1]);
     const shellMissing = shell.filter(s => s !== './' && !exists('./' + s.replace(/^\.\//, '')));

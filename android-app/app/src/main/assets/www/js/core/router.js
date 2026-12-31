@@ -21,7 +21,7 @@
   }
   function back(fallback) {
     if (history.length > 1 && document.referrer !== undefined && curPath !== null && window.__navCount > 1) history.back();
-    else go(fallback || '/home', { replace: true });
+    else go(fallback || '/theme/romantic', { replace: true });
   }
   function setNav(active) {
     var app = document.getElementById('app');

@@ -28,8 +28,8 @@
       t1 = setTimeout(function () { var m = root.querySelector('#sp-msg'); if (m) m.textContent = 'Almost ready...'; }, 700);
       t2 = setTimeout(function () {
         if (dead) return;
-        var last = W.store.get('lastRoute', '/home');
-        var target = last && last !== '/' && last.indexOf('/auth') !== 0 ? last : '/home';
+        var last = W.store.get('lastRoute', '/theme/romantic');
+        var target = last && last !== '/' && last.indexOf('/auth') !== 0 ? last : '/theme/romantic';
         W.router.go(target, { replace: true });
       }, W.reducedMotion() ? 500 : 1700);
     }

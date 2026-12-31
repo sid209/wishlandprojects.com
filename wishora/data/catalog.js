@@ -6,6 +6,10 @@
   var W = window.W = window.W || {};
 
   var THEMES = {
+    fireworks:  { name: 'New Year',   desc: 'A playable New Year story: enter the PIN, strike a match, light the fuse and watch the rocket launch a midnight fireworks show.', photoStyle: 'polaroid', music: 'cinematic',
+                  pal: { bg1: '#141a52', bg2: '#05061a', accent: '#ffd36e', paper: '#fff6e2', ink: '#3a2410', glow: '#ffb84d', btn: '#ffb02e' }, swatch: ['#ffd36e', '#141a52'] },
+    island:     { name: 'Island New Year', desc: 'A playable 3D game: walk around a glowing island with your person, collect memories and pin your New Year wish on the board.', photoStyle: 'polaroid', music: 'happy',
+                  pal: { bg1: '#0d143f', bg2: '#050820', accent: '#ffe6a8', paper: '#fff6e2', ink: '#2a1800', glow: '#ff9d2e', btn: '#e8b35c' }, swatch: ['#1d3a6e', '#ffd36e'] },
     romantic:   { name: 'Romantic',   desc: 'A heartfelt wish with roses, golden lights and magical effects.', photoStyle: 'polaroid', music: 'romantic',
                   pal: { bg1: '#a3123a', bg2: '#2a0510', accent: '#ffd36e', paper: '#fff1df', ink: '#7a0f2c', glow: '#ff4d7d', btn: '#5a0a1c' }, swatch: ['#ff4d7d', '#7a0f2c'] },
     pastel:     { name: 'Pastel',     desc: 'Soft pink and sky-blue with balloons and sweet confetti.', photoStyle: 'polaroid', music: 'happy',
@@ -30,7 +34,7 @@
                   pal: { bg1: '#fbe3c6', bg2: '#f6a98d', accent: '#e2574c', paper: '#fff8ee', ink: '#43261d', glow: '#ff8fa3', btn: '#43261d' }, swatch: ['#f6a98d', '#73c95b'] }
   };
   var PLAYABLE = ['cinematic', 'scrapbook', 'interactive'];
-  var THEME_ORDER = ['romantic', 'kawaii', 'pastel', 'cinematic', 'luxury', 'royal', 'floral', 'interactive', 'emotional', 'scrapbook', 'christmas'];
+  var THEME_ORDER = ['fireworks', 'island', 'romantic', 'kawaii', 'pastel', 'cinematic', 'luxury', 'royal', 'floral', 'interactive', 'emotional', 'scrapbook', 'christmas'];
 
   var COMMON_RELATIONS = ['Friend', 'Partner', 'Husband', 'Wife', 'Brother', 'Sister', 'Mom', 'Dad', 'Son', 'Daughter', 'Colleague', 'Other'];
 
@@ -158,7 +162,7 @@
   var RECOMMENDED = {
     birthday: ['pastel', 'romantic', 'kawaii'], anniversary: ['romantic', 'luxury', 'floral'], wedding: ['royal', 'floral', 'luxury'],
     miss: ['emotional', 'scrapbook', 'romantic'], love: ['romantic', 'interactive', 'kawaii'], christmas: ['christmas', 'pastel', 'luxury'],
-    newyear: ['cinematic', 'luxury', 'pastel'], diwali: ['royal', 'luxury', 'floral'], custom: ['pastel', 'romantic', 'floral']
+    newyear: ['fireworks', 'island', 'cinematic'], diwali: ['royal', 'luxury', 'floral'], custom: ['pastel', 'romantic', 'floral']
   };
 
   /** Scene sequences. Templates reference one by name, so new templates need no new code. */
@@ -175,9 +179,11 @@
     luxury:      ['opening', 'vault', 'celebration', 'photostack', 'voice', 'song', 'scratch', 'board'],
     romantic:    ['opening', 'lovemeter', 'photopuzzle', 'voice', 'song', 'seal', 'board'],
     kawaii:      ['opening', 'kawaii', 'polaroids', 'chat', 'voice', 'song', 'board'],
-    christmas:   ['opening', 'xmas', 'polaroids', 'voice', 'song', 'board']
+    christmas:   ['opening', 'xmas', 'polaroids', 'voice', 'song', 'board'],
+    fireworks:   ['nyfire', 'board'],
+    island:      ['island', 'board']
   };
-  var SET_BY_THEME = { emotional: 'emotional', pastel: 'pastel', luxury: 'luxury', romantic: 'romantic', cinematic: 'cinematic', interactive: 'interactive', scrapbook: 'scrapbook', kawaii: 'kawaii', royal: 'royal', floral: 'floral', christmas: 'christmas' };
+  var SET_BY_THEME = { emotional: 'emotional', pastel: 'pastel', luxury: 'luxury', romantic: 'romantic', cinematic: 'cinematic', interactive: 'interactive', scrapbook: 'scrapbook', kawaii: 'kawaii', royal: 'royal', floral: 'floral', christmas: 'christmas', fireworks: 'fireworks', island: 'island' };
   var FEATURED = ['love-interactive', 'miss-scrapbook', 'anniversary-romantic', 'birthday-romantic'];
   var FEATURED_ART = { 'love-interactive': 'book', 'miss-scrapbook': 'frames', 'anniversary-romantic': 'jar', 'birthday-romantic': 'playheart' };
   var MUSIC = [

@@ -48,7 +48,7 @@
     function themesView() {
       return '<div class="sec-head"><h2>' + ic('star', 22) + ' All Themes</h2></div><p class="th-hint">Tap a theme to preview it. Every theme works with every occasion.</p><div class="th-list">' + C.themeOrder.map(function (k) {
         var h = C.themes[k];
-        return '<button class="th-card' + (pick === k ? ' on' : '') + '" data-th="' + k + '" style="--t1:' + h.swatch[0] + ';--t2:' + h.swatch[1] + '"><span class="th-art" data-h3d="' + W.themeKind3d(k) + '">' + themeArt(k) + '</span><b>' + W.esc(h.name) + (k === 'kawaii' ? ' <i class="new">GAME</i>' : '') + '</b><small>' + W.esc(h.desc) + '</small></button>';
+        return '<button class="th-card' + (pick === k ? ' on' : '') + '" data-th="' + k + '" style="--t1:' + h.swatch[0] + ';--t2:' + h.swatch[1] + '"><span class="th-art" data-h3d="' + W.themeKind3d(k) + '">' + themeArt(k) + '</span><b>' + W.esc(h.name) + (k === 'kawaii' || k === 'fireworks' || k === 'island' ? ' <i class="new">GAME</i>' : '') + '</b><small>' + W.esc(h.desc) + '</small></button>';
       }).join('') + '</div>';
     }
     function draw() {

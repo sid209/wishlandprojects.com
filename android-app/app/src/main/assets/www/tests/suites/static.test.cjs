@@ -15,8 +15,8 @@ module.exports = {
     ctx.check('catalog.validate() reports zero problems', C.validate().length === 0, JSON.stringify(C.validate()));
     const occKeys = Object.keys(C.occasions);
     ctx.check('9 occasions present', occKeys.length === 9, occKeys.join(','));
-    ctx.check('11 themes present', Object.keys(C.themes).length === 11);
-    ctx.check('99 templates (9 occasions x 11 themes)', Object.keys(C.templates).length === 99, Object.keys(C.templates).length);
+    ctx.check('13 themes present', Object.keys(C.themes).length === 13);
+    ctx.check('117 templates (9 occasions x 13 themes)', Object.keys(C.templates).length === 117, Object.keys(C.templates).length);
     ctx.check('every template sceneSet exists', Object.values(C.templates).every(t => !!C.sceneSets[t.sceneSet]));
     ctx.check('every scene in every set is a function in W.scenes',
       Object.keys(C.sceneSets).every(set => C.sceneSets[set].every(s => typeof W.scenes[s] === 'function')),

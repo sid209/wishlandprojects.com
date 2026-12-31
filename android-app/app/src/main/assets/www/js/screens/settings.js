@@ -49,7 +49,7 @@
     W.$('#big', root).onchange = function () { W.applyPrefs({ big: this.checked }); };
     W.$('#perf', root).onchange = function () { W.applyPrefs({ perf: this.checked }); };
     W.$('#tour-again', root).onclick = function () { W.tour.show(); };
-    W.$('#out', root).onclick = function () { W.auth.signOut(); W.auth.guest(); W.toast('Signed out - you are in guest mode now'); W.router.go('/home', { replace: true }); };
+    W.$('#out', root).onclick = function () { W.auth.signOut(); W.auth.guest(); W.toast('Signed out - you are in guest mode now'); W.router.go('/theme/romantic', { replace: true }); };
     var clrB = W.$('#clr', root); if (clrB) clrB.onclick = async function () { if (await W.confirm('Delete every wish, draft and account stored on this device? This cannot be undone.', 'Delete all', true)) { W.store.clearAll(); W.toast('All local data deleted'); W.router.go('/auth', { replace: true }); } };
 
     if (!isGuest) {
@@ -58,7 +58,7 @@
       W.$('#acct-del', root).onclick = async function () {
         if (isGoogle) {
           if (!(await W.confirm('Delete your Google account profile from Wishora on this device?', 'Delete account', true))) return;
-          try { W.auth.deleteProfile(s.email); W.auth.guest(); W.toast('Account deleted'); W.router.go('/home', { replace: true }); }
+          try { W.auth.deleteProfile(s.email); W.auth.guest(); W.toast('Account deleted'); W.router.go('/theme/romantic', { replace: true }); }
           catch (err) { W.toast(err.message || 'Could not delete the account.', 'bad'); }
           return;
         }

@@ -36,7 +36,7 @@
     return { occ: occ, themeId: themeId, theme: C.theme(themeId), tpl: tpl, data: d, scenes: scenes, T: T };
   }
 
-  var ALL_SCENES = ['opening', 'countdown', 'celebration', 'reveal', 'gifts', 'song', 'photos', 'flipbook', 'polaroids', 'chat', 'scrapboard', 'scratch', 'balloons', 'lovemeter', 'seal', 'vault', 'match', 'photopuzzle', 'photostack', 'garden', 'scroll', 'holdheart', 'fogphoto', 'ribbon', 'gallery', 'voice', 'letter', 'kawaii', 'xmas', 'board', 'royalgallery'];
+  var ALL_SCENES = ['opening', 'countdown', 'celebration', 'reveal', 'gifts', 'song', 'photos', 'flipbook', 'polaroids', 'chat', 'scrapboard', 'scratch', 'balloons', 'lovemeter', 'seal', 'vault', 'match', 'photopuzzle', 'photostack', 'garden', 'scroll', 'holdheart', 'fogphoto', 'ribbon', 'gallery', 'voice', 'letter', 'kawaii', 'xmas', 'nyfire', 'island', 'board', 'royalgallery'];
   var HEX = /^#[0-9a-fA-F]{6}$/, PSTYLES = ['auto', 'polaroid', 'carousel', 'book', 'orbit'], FRAMES = ['none', 'gold', 'white', 'rose'], LSTYLES = ['auto', 'redrose', 'goldheart', 'heart', 'floral', 'classic', 'night'], PKEYS = ['bg1', 'bg2', 'accent', 'paper', 'ink', 'glow', 'btn'];
   /** User customisation (colours, texts, photo display, scenes). Always sanitised: nothing here can inject markup. */
   function normCustom(c) {

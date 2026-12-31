@@ -59,6 +59,7 @@ const ORDER = [
   { file: 'js/wish-engine/scenes.js', soft: true },
   { file: 'js/wish-engine/kawaii.js', soft: true },
   { file: 'js/wish-engine/christmas.js', soft: true },
+  { file: 'js/wish-engine/newyear-scenes.js', soft: true },
   'js/wish-engine/engine.js',
   'js/core/cloud.js',
   'js/core/geo.js',

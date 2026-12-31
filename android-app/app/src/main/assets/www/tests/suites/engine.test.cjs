@@ -37,7 +37,7 @@ module.exports = {
     ctx.check('pastel scene set, photos+voice gracefully skipped',
       JSON.stringify(b1.scenes) === JSON.stringify(['opening', 'match', 'celebration', 'song', 'scratch', 'board']),
       JSON.stringify(b1.scenes));
-    ctx.check('unknown theme falls back to a theme of the occasion', (B('birthday', 'zzz-nope', DATA_OK).themeId) === 'romantic');
+    ctx.check('unknown theme falls back to a theme of the occasion', (B('birthday', 'zzz-nope', DATA_OK).themeId) === W.catalog.occasions.birthday.themes[0]);
     ctx.check('unknown occasion falls back to birthday', B('no-occ', 'romantic', DATA_OK).occ.short === 'Birthday');
 
     /* ---------- theme-specific scene sets ---------- */
