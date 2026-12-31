@@ -835,7 +835,7 @@
     };
     var s = el.querySelector('[data-s]'); if (s) s.onclick = function () { c.opts.onShare(); };
     var kc = el.querySelector('[data-k]'); if (kc) kc.onclick = function () { c.opts.onConfirm(); };
-    var cr = el.querySelector('[data-c]'); if (cr) cr.onclick = function () { c.opts.onCreateOwn ? c.opts.onCreateOwn() : W.router.go('/theme/romantic'); };
+    var cr = el.querySelector('[data-c]'); if (cr) cr.onclick = function () { c.opts.onCreateOwn ? c.opts.onCreateOwn() : W.router.go('/home'); };
     el.querySelector('[data-r]').onclick = c.replay;
     W.fx.confetti(c.fxBox, 30);
     return { el: el, destroy: function () { if (vp) vp.stop(); } };

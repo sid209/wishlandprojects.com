@@ -35,11 +35,6 @@
       if (keep) player.goto(Math.min(keep, player.sceneTypes.length - 1));
     }
     start();
-    /* New Year theme: if the user reached the preview without seeing the theme settings yet (e.g. Play Sample), ask once */
-    var nyT = 0;
-    if (W.editor && W.editor.nyNeedsAsk && W.editor.nyNeedsAsk(d)) {
-      nyT = setTimeout(function () { if (W.router.parse().path === '/preview' && W.editor.nyNeedsAsk(d)) W.editor.askNY(d, function () { if (W.router.parse().path === '/preview') { d = W.wishes.draft.get() || d; data = d.data; start(curIdx); } }); }, 350);
-    }
     /* Undo / Reset: history holds the editable parts only (never photos or voice, which can be large) */
     var hist = [];
     function snap() { return JSON.stringify({ custom: data.custom || null, kawaii: data.kawaii || null, message: data.message, signoff: data.signoff }); }
@@ -56,7 +51,7 @@
     W.$('#edit', root).onclick = function () { W.router.go('/themes'); };
     W.$('#go', root).onclick = function () { if (player && curIdx < player.sceneTypes.length - 1) { player.goto(curIdx + 1); var st = W.$('#stage', root); if (st && st.scrollIntoView) st.scrollIntoView({ block: 'start', behavior: 'smooth' }); } else W.router.go('/confirm'); };
     W.$('#skip', root).onclick = function () { W.router.go('/confirm'); };
-    return function () { clearTimeout(nyT); if (player) player.destroy(); };
+    return function () { if (player) player.destroy(); };
   }, { auth: true, nav: 'create' });
 
   /* ---------- Final confirmation + save ---------- */

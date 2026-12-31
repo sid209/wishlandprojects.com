@@ -20,7 +20,7 @@
     if (!t) { root.innerHTML = W.ui.stateCard('Template not found', 'This demo does not exist.', '<button class="btn btn-gold" onclick="W.router.go(\'/home\')">Home</button>'); return; }
     root.innerHTML = '<div class="play-wrap" id="pw"></div>';
     var player = W.engine.mount(W.$('#pw', root), { occasionId: t.occasion, themeId: t.theme, data: W.catalog.demoData(t.occasion) },
-      { mode: 'demo', exitLabel: 'Back', exitIcon: 'back', onExit: function () { W.router.back('/theme/romantic'); }, onCreateOwn: function () { W.router.go('/theme/romantic?tab=templates&theme=' + t.theme); } });
+      { mode: 'demo', exitLabel: 'Back', exitIcon: 'back', onExit: function () { W.router.back('/home'); }, onCreateOwn: function () { W.router.go('/create?theme=' + t.theme); } });
     var offF = goFull(W.$('#pw', root));
     return function () { player.destroy(); offF(); };
   }, { auth: true, remember: false, cls: 'fullscreen' });
@@ -70,7 +70,7 @@
         onExit: function () { if (mine) W.router.back('/wishes'); else endScreen(); },
         onShare: mine ? function () { W.router.go('/saved/' + encodeURIComponent(w.id)); } : null,
         ownLabel: mine ? null : 'Finish',
-        onCreateOwn: function () { if (mine) W.router.go('/theme/romantic'); else endScreen(); }
+        onCreateOwn: function () { if (mine) W.router.go('/home'); else endScreen(); }
       });
     }
     if (!w.data.pinRec) { play(); return function () { if (player) player.destroy(); offF(); }; }

@@ -1,13 +1,10 @@
 # Wishora v7.5 - bigger, richer 2D art inside the wish pages
 
-## v7.40 - New Year and Island New Year playable themes (first two in the theme list)
-- New themes: **New Year** (fireworks story: PIN -> match -> fuse -> rocket -> midnight show -> photos -> letter -> video) and **Island New Year** (3D island game). Both run in a full-screen embedded page.
-- **Island New Year opens the game directly**: the island's start form is filled from the wish (names, letter, photos; placeholder photos when the wish has none) and submitted for the visitor - no start screen and no theme settings are asked for this theme.
-- New Year works like every other theme: theme tile + icon, palette, colours from the Colours panel (applied inside the theme), "Edit this page" pencils, "New Year" tab in Advanced (show title, year, 4-digit PIN, letter message, sign-off, YouTube video, photo display style / frame / captions / caption word), Add page, final page.
-- The app's photo settings now apply inside the New Year game too: display style (Polaroids / Slider / Photo book / 3D ring), frame (none / gold / white / rose), captions and the caption word (on the photo page; frames also on the rope photos).
-- **Ask once on create:** when the user starts to create with the New Year theme (Create page, Use This Template, Use this theme, or the preview), the app asks the New Year theme settings once (PIN, show year, show title, photo style, frame, captions) and saves them to `custom.ny` / `custom.photo`; a "New Year theme" box on the Create page shows the current values and can reopen the sheet. "Use this theme" carries the chosen theme into Create.
-- Files: `themes/newyear/*`, `island-newyear/*` (copies under the app), `js/wish-engine/newyear-scenes.js` (scenes `nyfire`, `island`), `css/newyear.css`. Registered in `catalog.js`, `engine.js` (`ALL_SCENES`, `custom.ny`), `inlineedit.js`, `index.html`, `service-worker.js`.
-- Tests: 13 themes, 117 templates (9 occasions x 13 themes), service worker `wishora-v7-40`.
+## v7.41 - Home = All Themes, New Year games as links, receiver link points at the app
+- **New Year** (`themes/newyear/`) and **Island New Year** (`island-newyear/`) are NOT themes: their submitted files are hosted unchanged (same settings as delivered). On the All Themes page they are the first two cards and are plain links that open those pages directly.
+- **Home page is the All Themes page** (`#/home`): the first two cards are the two game links, then all 11 themes as cards. Tapping a theme card starts creating with that theme (`#/create?theme=<key>`); "Use this theme" on a theme preview does the same.
+- The **unique receiver link** (`Save & Get Link`) now points at the app: `https://wishlandprojects.com/wishora/#/w/<id>` (`cloudConfig.site`; the API host `cloudConfig.base` stays for storing/fetching wishes).
+- Nothing else changed for the 11 themes: 11 themes, 99 templates (9 occasions x 11 themes), service worker `wishora-v7-41`.
 
 ## v7.15 - Cinematic story (first theme of the "playable" rebuild)
 - Cinematic flow: Tap to begin -> curtain "Now showing" -> countdown starts by itself (Birthday with an age counts 0 up to the age with floating balloons, other wishes count 3-2-1) -> celebration -> **Photo board** (polaroids drop in, drag them, tap to zoom) -> **Chat** (the message arrives bubble by bubble in a phone) -> voice (if recorded) -> final page.

@@ -5,7 +5,7 @@
   var ic = function (n, s) { return W.art.icon(n, s); };
 
   var NAV = [
-    { k: 'home', label: 'Home', icon: 'home', to: '/theme/romantic' },
+    { k: 'home', label: 'Home', icon: 'home', to: '/home' },
     { k: 'wishes', label: 'My Wishes', icon: 'heart', to: '/wishes' },
     { k: 'create', label: 'Create Wish', icon: 'plus', to: '/create', center: true },
     { k: 'settings', label: 'Settings', icon: 'sliders', to: '/settings' },
@@ -34,7 +34,7 @@
           var a = b.getAttribute('data-act');
           if (handlers[a]) return handlers[a](b);
           if (a === 'back') W.ads.beforeBack(function () { W.router.back(handlers.backTo); });
-          else if (a === 'home') W.router.go('/theme/romantic');
+          else if (a === 'home') W.router.go('/home');
           else if (a === 'menu') W.router.go('/more');
           else if (a === 'avatar') W.router.go('/settings');
         });

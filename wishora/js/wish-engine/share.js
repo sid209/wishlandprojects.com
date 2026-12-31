@@ -4,11 +4,12 @@
   var W = window.W = window.W || {};
   W.share = {
     link: function (id) {
-      /* With the cloud backend the link must point at the PUBLIC site - not at
-         whatever origin the app happens to run on (the Android app's internal
-         appassets origin opens nowhere else). */
-      var base = (W.cloud && W.cloud.enabled()) ? W.cloud.base() : location.href.split('#')[0];
-      return base.replace(/\/$/, '') + '/#/w/' + encodeURIComponent(id);
+      /* The receiver link must point at the PUBLIC app (cloudConfig.site) - not at whatever
+         origin the app happens to run on (the Android app's internal appassets origin opens
+         nowhere else), and not at the API host. Without a configured site, use this page. */
+      var cfg = W.cloudConfig || {}, base = cfg.site || '';
+      if (!base) base = (W.cloud && W.cloud.enabled()) ? W.cloud.base() : location.href.split('#')[0];
+      return base.replace(/\/+$/, '') + '/#/w/' + encodeURIComponent(id);
     },
     whatsapp: function (text, url) { return 'https://wa.me/?text=' + encodeURIComponent(text + ' ' + url); },
     async copy(text) {

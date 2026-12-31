@@ -5,49 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070a24">
 <title>Wishora - New Year Playable Theme</title>
-<link rel="stylesheet" href="style.css?v=741">
-<style>
-/* Fills the host iframe: no max-width cap, dynamic viewport height. */
-html,body{height:100%;overflow:hidden}
-#ny{display:block;height:100%;width:100%;max-width:none}
-.stage{max-width:none;width:100%;height:100%}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="ny"></div>
-<script src="config.js?v=741"></script>
-<script src="sound.js?v=741"></script>
-<script src="art.js?v=741"></script>
-<script src="show.js?v=741"></script>
-<script src="newyear.js?v=741"></script>
-<script>
-(function () {
-  var root = document.getElementById('ny');
-  var cfg = Object.assign({}, window.NY_CONFIG || {});
-  var mounted = false, cur = null;
-
-  function start(data) {
-    Object.assign(cfg, data || {});
-    /* A host config may arrive just after the fallback start: remount with the real wish data. */
-    if (mounted) { try { if (cur && cur.destroy) cur.destroy(); } catch (e) { } mounted = false; cur = null; }
-    mounted = true;
-    try { cur = NewYearTheme.mount(root, cfg); } catch (e) { root.innerHTML = '<p style="color:#fff;padding:24px">This theme could not load.</p>'; }
-    try { parent.postMessage({ type: 'nyfire:ready' }, '*'); } catch (e) { }
-  }
-
-  window.addEventListener('message', function (ev) {
-    var d = ev && ev.data;
-    if (!d || typeof d !== 'object') return;
-    if (d.type === 'nyfire:config') start(d.config || {});
-    else if (d.type === 'nyfire:go') { try { if (window.__nyGo) window.__nyGo(d.index || 0); } catch (e) { } }
-  });
-
-  /* A tiny public bridge so the host player's Next button can advance the pages inside. */
-  window.NYBridge = { config: function (d) { start(d); } };
-
-  /* If the host sends nothing (opened directly), start with the built-in config. */
-  setTimeout(function () { if (!mounted) start({}); }, 300);
-})();
-</script>
+<script src="config.js"></script>
+<script src="sound.js"></script>
+<script src="art.js"></script>
+<script src="show.js"></script>
+<script src="newyear.js"></script>
+<script>NewYearTheme.mount(document.getElementById('ny'), window.NY_CONFIG);</script>
 </body>
 </html>

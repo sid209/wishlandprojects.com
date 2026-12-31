@@ -36,17 +36,12 @@
     return { occ: occ, themeId: themeId, theme: C.theme(themeId), tpl: tpl, data: d, scenes: scenes, T: T };
   }
 
-  var ALL_SCENES = ['opening', 'countdown', 'celebration', 'reveal', 'gifts', 'song', 'photos', 'flipbook', 'polaroids', 'chat', 'scrapboard', 'scratch', 'balloons', 'lovemeter', 'seal', 'vault', 'match', 'photopuzzle', 'photostack', 'garden', 'scroll', 'holdheart', 'fogphoto', 'ribbon', 'gallery', 'voice', 'letter', 'kawaii', 'xmas', 'nyfire', 'island', 'board', 'royalgallery'];
+  var ALL_SCENES = ['opening', 'countdown', 'celebration', 'reveal', 'gifts', 'song', 'photos', 'flipbook', 'polaroids', 'chat', 'scrapboard', 'scratch', 'balloons', 'lovemeter', 'seal', 'vault', 'match', 'photopuzzle', 'photostack', 'garden', 'scroll', 'holdheart', 'fogphoto', 'ribbon', 'gallery', 'voice', 'letter', 'kawaii', 'xmas', 'board', 'royalgallery'];
   var HEX = /^#[0-9a-fA-F]{6}$/, PSTYLES = ['auto', 'polaroid', 'carousel', 'book', 'orbit'], FRAMES = ['none', 'gold', 'white', 'rose'], LSTYLES = ['auto', 'redrose', 'goldheart', 'heart', 'floral', 'classic', 'night'], PKEYS = ['bg1', 'bg2', 'accent', 'paper', 'ink', 'glow', 'btn'];
   /** User customisation (colours, texts, photo display, scenes). Always sanitised: nothing here can inject markup. */
   function normCustom(c) {
     c = c && typeof c === 'object' ? c : {};
-    var out = { pal: {}, text: {}, photo: { style: 'auto', frame: 'none', captions: true, label: 'Memory' }, skip: [], letterStyle: 'auto', pages: null, art: {}, addGame: c && c.addGame === true, ny: {} };
-    if (c.ny && typeof c.ny === 'object') {
-      if (typeof c.ny.pin === 'string' && /^\d{4}$/.test(c.ny.pin)) out.ny.pin = c.ny.pin;
-      if (typeof c.ny.year === 'string' && /^\d{4}$/.test(c.ny.year)) out.ny.year = c.ny.year;
-      if (typeof c.ny.title === 'string') { var t = c.ny.title.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30); if (t) out.ny.title = t; }
-    }
+    var out = { pal: {}, text: {}, photo: { style: 'auto', frame: 'none', captions: true, label: 'Memory' }, skip: [], letterStyle: 'auto', pages: null, art: {}, addGame: c && c.addGame === true };
     if (c && c.art && typeof c.art === 'object') ['opening', 'celebration', 'reveal'].forEach(function (k) { var v = c.art[k]; if (typeof v === 'string' && /^[A-Za-z]{2,12}$/.test(v) && typeof W.art[v] === 'function') out.art[k] = v; });
     if (Array.isArray(c.pages)) { var seen = {}; out.pages = c.pages.filter(function (x) { if (ALL_SCENES.indexOf(x) < 0 || x === 'board' || seen[x]) return false; seen[x] = 1; return true; }).slice(0, 12); out.pages.push('board'); }
     PKEYS.forEach(function (k) { if (c.pal && typeof c.pal[k] === 'string' && HEX.test(c.pal[k])) out.pal[k] = c.pal[k]; });

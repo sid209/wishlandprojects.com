@@ -99,24 +99,10 @@ module.exports = {
     ctx.check('photo label tags stripped', cust.photo.label === 'bLab/b');
     ctx.check('skip list filtered to a-z scene names', JSON.stringify(cust.skip) === JSON.stringify(['photos', 'voice']));
     ctx.check('unknown letterStyle falls back to auto', cust.letterStyle === 'auto');
-    /* New Year theme customisation: PIN / year / show title sanitised, invalid values dropped */
-    const nyc = W.engine.normCustom({ ny: { pin: '12ab', year: '2030', title: '<b>My</b>   Year', extra: 'x' } });
-    ctx.check('ny custom: valid year + clean title kept, bad PIN dropped, no unknown keys',
-      nyc.ny.year === '2030' && nyc.ny.title === 'bMy/b Year' && !nyc.ny.pin && !('extra' in nyc.ny));
-    const nyc2 = W.engine.normCustom({ ny: { pin: '2468' } });
-    ctx.check('ny custom: 4-digit PIN kept, empty when not set',
-      nyc2.ny.pin === '2468' && Object.keys(W.engine.normCustom({}).ny).length === 0);
-    ctx.check('fireworks theme builds its New Year page + board',
-      JSON.stringify(B('newyear', 'fireworks', DATA_OK).scenes) === JSON.stringify(['nyfire', 'board']));
-    /* New Year scene is a full-screen embedded theme; photo + ny settings are part of custom */
-    const nyScene = W.scenes.nyfire({ data: Object.assign({}, DATA_OK, { custom: W.engine.normCustom({ photo: { style: 'carousel', frame: 'gold', label: 'Moments' }, ny: { pin: '2468' } }) }), theme: W.catalog.theme('fireworks') });
-    ctx.check('nyfire scene builds a full-screen frame with destroy()', !!(nyScene && nyScene.el && typeof nyScene.destroy === 'function'));
-    ctx.check('island theme builds its island game + board', JSON.stringify(B('newyear', 'island', DATA_OK).scenes) === JSON.stringify(['island', 'board']));
-    const islScene = W.scenes.island({ data: Object.assign({}, DATA_OK, { photos: [] }) });
-    ctx.check('island scene builds a full-screen frame with destroy()', !!(islScene && islScene.el && typeof islScene.destroy === 'function'));
-    const nycp = W.engine.normCustom({ photo: { style: 'book', frame: 'rose', captions: false, label: 'Us' } });
-    ctx.check('photo display style / frame / captions are kept for the New Year theme',
-      nycp.photo.style === 'book' && nycp.photo.frame === 'rose' && nycp.photo.captions === false && nycp.photo.label === 'Us');
+    /* New Year and Island New Year are standalone game links, not themes in the catalog */
+    ctx.check('New Year / Island New Year are not catalog themes or scenes',
+      !W.catalog.theme('fireworks') && !W.catalog.theme('island') && !W.catalog.theme('nyfire') &&
+      typeof W.scenes.nyfire === 'undefined' && typeof W.scenes.island === 'undefined');
     const skipBuild = B('birthday', 'pastel', {
       recipient: 'Riya',
       custom: { skip: ['celebration'] }

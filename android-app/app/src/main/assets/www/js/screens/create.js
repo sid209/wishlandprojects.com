@@ -14,26 +14,24 @@
 
 
   /* ---------- occasion picker: first screen of a new wish, and "change occasion" (details are kept) ---------- */
-  /* A theme chosen on the Themes page ("Use this theme") is kept for the next new wish. */
-  function pendingTheme() { var p = W.store.get('pendingTheme', ''); if (p && W.catalog.theme(p)) { W.store.remove('pendingTheme'); return p; } return ''; }
   function applyOccasion(draft, nid) {
     var C = W.catalog, d = draft.data;
     var old = [0, 1].reduce(function (a, pg) { return a.concat(W.words.suggest(draft.occasionId, d, pg)); }, []).concat(W.words.suggest(draft.occasionId, d, 2));
     if (!d.message.trim() || d.msgAuto || old.indexOf(d.message) >= 0) { d.message = ''; d.msgAuto = false; }
     var nrel = C.occasion(nid).fields.filter(function (f) { return f.key === 'relation'; })[0];
     if (nrel && nrel.options.indexOf(d.relation) < 0) d.relation = '';
-    var rec = C.recommended(nid); draft.occasionId = nid; draft.themeId = pendingTheme() || rec[0]; draft.step = 1;
+    var rec = C.recommended(nid); draft.occasionId = nid; draft.themeId = rec[0]; draft.step = 1;
     if (C.theme(draft.themeId)) d.music = C.theme(draft.themeId).music || d.music;
   }
-  function picker(root, keep) {
+  function picker(root, keep, theme) {
     var C = W.catalog;
     root.innerHTML = '<div class="create picker">' + W.ui.header('create') + '<div class="pick"><h1 class="script gold-text">What are we celebrating?</h1><p class="muted center">Tap one. Your festival is not here? Choose <b>My Own Wish</b>.</p><div class="pick-grid">' +
       C.occasionOrder.map(function (id) { var o = C.occasions[id]; return '<button class="pick-card' + (o.isCustom ? ' pick-custom' : '') + '" data-o="' + id + '"><div>' + W.art.byKey(o.cardArt || o.art) + '</div><b>' + esc(o.name) + '</b></button>'; }).join('') + '</div></div></div>';
     W.ui.bindHeader(root, { backTo: '/home' });
     W.$$('[data-o]', root).forEach(function (b) { b.onclick = function () {
-      var id = b.dataset.o, cur = W.wishes.draft.get();
-      if (keep && cur && C.occasion(cur.occasionId)) { applyOccasion(cur, id); persist(cur); }
-      else { var nb = W.wishes.draft.blank(id, pendingTheme() || C.recommended(id)[0]); nb.data.sender = defaultSender(); nb.quick = true; persist(nb); }
+      var id = b.dataset.o, cur = W.wishes.draft.get(), th = (theme && C.theme(theme)) ? theme : '';
+      if (keep && cur && C.occasion(cur.occasionId)) { applyOccasion(cur, id); if (th) cur.themeId = th; persist(cur); }
+      else { var nb = W.wishes.draft.blank(id, th || C.recommended(id)[0]); nb.data.sender = defaultSender(); nb.quick = true; persist(nb); }
       W.router.go('/create', { replace: true });
     }; });
   }
@@ -143,8 +141,8 @@
     if (qOcc && C.occasion(qOcc)) {
       if (qTh && !C.theme(qTh)) qTh = '';
       var hasWork = draft && draft.data && (draft.data.recipient || draft.data.message) && !draft.editId && !draft.data.msgAuto;
-      var fresh = function () { var b = W.wishes.draft.blank(qOcc, qTh || pendingTheme() || C.recommended(qOcc)[0]); b.data.sender = defaultSender(); b.quick = true; W.wishes.draft.set(b); };
-      if (draft && draft.occasionId === qOcc && !draft.editId) { if (qTh) { draft.themeId = qTh; W.wishes.draft.set(draft); } else { var pt = pendingTheme(); if (pt) { draft.themeId = pt; W.wishes.draft.set(draft); } } }
+      var fresh = function () { var b = W.wishes.draft.blank(qOcc, qTh || C.recommended(qOcc)[0]); b.data.sender = defaultSender(); b.quick = true; W.wishes.draft.set(b); };
+      if (draft && draft.occasionId === qOcc && !draft.editId) { if (qTh) { draft.themeId = qTh; W.wishes.draft.set(draft); } }
       else if (hasWork) {
         var ok = await W.confirm('You have an unfinished wish. Start a new one for this occasion? (Your old draft will be replaced.)', 'Start new');
         if (ok) fresh(); else { W.router.go('/create', { replace: true }); return; }
@@ -152,7 +150,8 @@
       W.router.go('/create', { replace: true }); return;
     }
     draft = W.wishes.draft.get();
-    if (!draft || !C.occasion(draft.occasionId) || (query && query.get('pick') === '1')) { picker(root, !!(draft && C.occasion(draft.occasionId))); return; }
+    if (qTh && C.theme(qTh) && draft && !draft.editId) { draft.themeId = qTh; if (C.theme(qTh).music) draft.data.music = C.theme(qTh).music; W.wishes.draft.set(draft); }
+    if (!draft || !C.occasion(draft.occasionId) || (query && query.get('pick') === '1')) { picker(root, !!(draft && C.occasion(draft.occasionId)), qTh && C.theme(qTh) ? qTh : ''); return; }
     var o = C.occasion(draft.occasionId), d = draft.data, previewAudio = false, pinRaw = '', sugPage = 0, isCustom = !!o.isCustom;
     if (!C.theme(draft.themeId)) draft.themeId = C.recommended(draft.occasionId)[0];
     d.lang = 'en'; draft.quick = true; draft.step = 1;
@@ -187,7 +186,6 @@
       '<div class="mbox song-box yt-box"><div class="m-top">' + ic('music', 30) + '<div><b>YouTube Song Link</b><small>(Optional - paste a link; it plays on the Song page)</small></div></div><input class="input sm" id="f-yt" inputmode="url" autocomplete="off" placeholder="https://youtu.be/..." value="' + (d.youtube ? esc('https://youtu.be/' + d.youtube.id) : '') + '"><small id="yt-s" class="tiny"></small></div>' +
       '<div class="mbox pin"><div class="m-top">' + ic('lock', 26) + '<div><b>Secret PIN</b><small>(Optional)</small></div></div><div class="pin-in"><input class="input sm" id="f-pin" type="password" inputmode="numeric" maxlength="4" pattern="\\d*" autocomplete="off" placeholder="4-Digit PIN"><button type="button" class="eye2" id="pin-eye" aria-label="Show PIN">' + ic('eye', 20) + '</button></div><div class="err" id="e-pin"></div></div>' +
       '<p class="tiny pin-note" id="pin-note" hidden>' + esc(W.security.PIN_NOTE) + '</p>' +
-      (draft.themeId === 'fireworks' ? '<div class="mbox ny-box"><div class="m-top">' + ic('sparkle', 30) + '<div><b>New Year theme</b><small id="ny-n"></small></div></div><button type="button" class="btn-gold-sm" id="b-ny">Change</button></div>' : '') +
       '<label class="chk" style="margin:10px 0"><input type="checkbox" id="x-spark"' + (W.settings.get().sparkles ? ' checked' : '') + '><span class="box">' + ic('check', 16) + '</span><span>Sparkle effects</span></label>' +
       '</div>' +
       '<button type="submit" class="btn btn-gold btn-block cont big-cta" id="create">' + ic('sparkle', 22) + ' <span>Create wish</span></button>' +
@@ -202,18 +200,11 @@
     $('#occ-now').onclick = function () { save(); W.router.go('/create?pick=1'); };
     $('#xt').onclick = function () { var ex = $('#extras'); ex.hidden = !ex.hidden; this.setAttribute('aria-expanded', String(!ex.hidden)); if (!ex.hidden) { drawSug(); ex.scrollIntoView({ block: 'start', behavior: 'smooth' }); } };
 
-    function nySummary() {
-      var el = $('#ny-n'); if (!el) return;
-      var cu = W.engine.normCustom(d.custom), ny = cu.ny || {}, cp = cu.photo || {};
-      var sty = ({ auto: 'Theme default', polaroid: 'Polaroids', carousel: 'Slider', book: 'Photo book', orbit: '3D ring' })[cp.style || 'auto'] || 'Polaroids';
-      el.textContent = 'PIN ' + (ny.pin || '2027') + ' · Show ' + (ny.year || (new Date().getFullYear() + 1)) + ' · ' + sty + (cp.frame && cp.frame !== 'none' ? ' · ' + cp.frame + ' frame' : '') + (cp.captions === false ? '' : ' · captions');
-    }
     function sync() {
       $('#ph-n').textContent = d.photos.length ? '(' + d.photos.length + ' / ' + W.photos.config.max + ' added)' : '(3-4 Photos)';
       $('#vo-n').textContent = d.voice ? '(Recorded ' + d.voice.dur + 's)' : '(Optional)';
       var pin = $('#f-pin'); pin.placeholder = d.pinRec && !pinRaw ? 'PIN set (type to change)' : '4-Digit PIN';
       $('#pin-note').hidden = !d.pinRec;
-      nySummary();
     }
     /* the ready-made message follows name / relation until the user writes their own */
     function autoMsg() {
@@ -254,8 +245,6 @@
       if (pinRaw.length === 4) { d.pinRec = await W.security.make(pinRaw); save(); sync(); }
     });
     $('#pin-eye').onclick = function () { var s = pin.type === 'password'; pin.type = s ? 'text' : 'password'; this.innerHTML = ic(s ? 'eyeoff' : 'eye', 20); };
-    var bny = $('#b-ny');
-    if (bny) bny.onclick = function () { if (W.editor && W.editor.askNY) W.editor.askNY(draft, function () { W.router.render(); }); };
     sync();
 
     function validate() {
@@ -280,11 +269,6 @@
       W.audio.stop(); save(); W.router.go('/preview');
     };
     autoMsg(); save();
-    /* New Year theme: ask its settings ONCE when the user starts to create with this theme */
-    var nyT = 0;
-    if (W.editor && W.editor.nyNeedsAsk && W.editor.nyNeedsAsk(draft)) {
-      nyT = setTimeout(function () { var cur = W.router.parse().path; if (cur === '/create' && W.editor.nyNeedsAsk(draft)) W.editor.askNY(draft, function () { if (W.router.parse().path === '/create') W.router.render(); }); }, 350);
-    }
-    return function () { clearTimeout(saveTimer); clearTimeout(nyT); save(); if (previewAudio) W.audio.stop(); };
+    return function () { clearTimeout(saveTimer); save(); if (previewAudio) W.audio.stop(); };
   }, { auth: true, nav: 'create' });
 })();
