@@ -428,7 +428,7 @@
       } else window.prompt('Copy your Wishora share link:', url);
     }
     function setup() {
-      var p = el('<form class="setup"><h1>Test setup</h1>' +
+      var p = el('<form class="setup"><h1>2026-27 NEW YEAR WISHES</h1>' +
         '<label>Name<input name="name" maxlength="40" required></label><label>From<input name="sender" maxlength="40"></label>' +
         '<label>PIN (4 digit)<input name="pin" inputmode="numeric" maxlength="4" pattern="\\d{4}" required></label>' +
         '<label>Letter<textarea name="message" rows="4" maxlength="600"></textarea></label>' +
