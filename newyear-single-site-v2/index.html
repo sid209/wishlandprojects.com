@@ -14,13 +14,13 @@
 <script src="art.js"></script>
 <script src="show.js"></script>
 <script src="newyear.js"></script>
-<!-- Google Play Install Banner -->
-<div id="play-banner" style="position:fixed;bottom:0;left:0;width:100%;background:linear-gradient(#1a1a2e, #0d0f20);padding:16px 0;text-align:center;z-index:90;box-shadow:0 -4px 20px rgba(0,0,0,0.5);border-top:1px solid #444;">
-  <div style="max-width:400px;margin:auto;">
-    <a href="https://play.google.com/store/apps/details?id=com.wishora.app" style="display:inline-block;background:linear-gradient(135deg, #4caf50, #45a049);color:#fff;padding:12px 24px;border-radius:30px;font-weight:700;font-size:18px;text-decoration:none;box-shadow:0 4px 12px rgba(76,175,0,0.3);margin:8px 0;">
+<!-- Google Play Install Banner (in normal flow, below the experience, never covers the form) -->
+<div id="play-banner">
+  <div class="play-banner-inner">
+    <a class="play-banner-btn" href="https://play.google.com/store/apps/details?id=com.wishora.app" target="_blank" rel="noopener">
       📱 Install Wishora from Google Play
     </a>
-    <div style="color:#888;font-size:14px;">
+    <div class="play-banner-note">
       Get the full Wishora experience with more themes, features and surprises!
     </div>
   </div>

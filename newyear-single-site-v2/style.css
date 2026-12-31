@@ -1,7 +1,8 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:#02030d;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff}
-#ny{display:flex;justify-content:center;height:100%}
-.stage{position:relative;width:100%;max-width:460px;height:100vh;height:100dvh;overflow:hidden;perspective:1400px;user-select:none;-webkit-user-select:none;background:#070a24}
+html,body{min-height:100%;background:#02030d;overflow-x:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff}
+body{display:flex;flex-direction:column;min-height:100vh}
+#ny{display:flex;justify-content:center;width:100%;height:calc(100vh - 82px);height:calc(100dvh - 82px);min-height:0}
+.stage{position:relative;width:100%;max-width:460px;height:100%;overflow:hidden;perspective:1400px;user-select:none;-webkit-user-select:none;background:#070a24}
 .page{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 18px 20px;background:radial-gradient(circle at 50% 12%,#2a2f7a,#0b0e30 55%,#05061a);transform-origin:left center;backface-visibility:hidden;overflow:hidden}
 .page.turn{animation:turn 1s cubic-bezier(.45,.05,.35,1) forwards;box-shadow:12px 0 30px #000a}
 @keyframes turn{to{transform:rotateY(-105deg);filter:brightness(.45)}}
@@ -78,7 +79,7 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:30px;line-height:1.2;co
 /* Share link and setup front page */
 .sharebtn{position:absolute;top:14px;left:14px;z-index:7;border:1px solid #ffffff55;border-radius:24px;padding:9px 14px;background:#151a49;color:#ffe19a;font-size:13px;font-weight:700}
 .setup{display:block}
-.setup h1{font-size:38px;margin:0 0 22px}
+.setup h1{font-size:clamp(22px,6.2vw,38px);margin:0 0 22px;line-height:1.15;overflow-wrap:break-word}
 .setup label{font-family:Georgia,"Times New Roman",serif;font-size:16px;font-weight:700;margin-top:16px}
 .setup input,.setup textarea{font-family:Georgia,"Times New Roman",serif;font-weight:600;font-size:17px;padding:13px 14px;border-radius:14px;border:2px solid #7479b5;min-height:52px}
 .setup textarea{min-height:145px;resize:vertical;line-height:1.35;font-weight:400}
@@ -95,3 +96,10 @@ h1{font-family:Georgia,"Times New Roman",serif;font-size:30px;line-height:1.2;co
 .sharefinal-btn{width:100%;max-width:360px;min-height:64px;border:2px solid #fff0b0;border-radius:18px;background:linear-gradient(135deg,#ffe99a 0%,#ffc04b 55%,#f49b25 100%);color:#28152c;font-weight:900;font-size:17px;letter-spacing:1.1px;box-shadow:0 0 0 5px #ffcf6630,0 12px 36px #ffb52d45, inset 0 2px 0 #fff8d6;animation:sharePulse 1.8s ease-in-out infinite;cursor:pointer}
 .sharefinal small{max-width:290px;margin-top:20px;color:#aeb5e6;font-size:12px;line-height:1.5}
 @keyframes sharePulse{0%,100%{transform:scale(1);box-shadow:0 0 0 5px #ffcf6630,0 12px 36px #ffb52d45,inset 0 2px 0 #fff8d6}50%{transform:scale(1.035);box-shadow:0 0 0 10px #ffcf6618,0 14px 44px #ffb52d65,inset 0 2px 0 #fff8d6}}
+
+/* Google Play install banner: normal flow below the experience, never overlaps the form */
+#play-banner{width:100%;background:linear-gradient(#1a1a2e,#0d0f20);padding:10px 12px;text-align:center;box-shadow:0 -4px 20px rgba(0,0,0,0.5);border-top:1px solid #444;flex:0 0 auto;min-height:82px;display:flex;align-items:center;justify-content:center}
+.play-banner-inner{max-width:420px;width:100%;margin:0 auto}
+.play-banner-btn{display:inline-block;background:linear-gradient(135deg,#4caf50,#45a049);color:#fff;padding:10px 20px;border-radius:30px;font-weight:700;font-size:15px;text-decoration:none;box-shadow:0 4px 12px rgba(76,175,0,0.3);line-height:1.2;max-width:100%}
+.play-banner-note{color:#9aa0b4;font-size:12px;line-height:1.3;margin-top:5px}
+@media (max-width:420px){.play-banner-btn{font-size:13px;padding:9px 16px}.play-banner-note{font-size:11px}}
