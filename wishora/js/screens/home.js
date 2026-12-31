@@ -16,6 +16,7 @@
   function themeKind(k) { return k === 'kawaii' ? 'bear' : k === 'luxury' ? 'gift' : k === 'pastel' ? 'cake' : k === 'royal' ? 'rings' : k === 'floral' ? 'bouquet' : k === 'emotional' ? 'heart' : k === 'scrapbook' ? 'rabbit' : 'heart'; }
 
   W.router.add('/home', function (root, params, q) {
+    W.router.go('/theme/romantic', { replace: true });
     var offs3 = function () { }, C = W.catalog, query = '', tab = (q && q.get && q.get('tab') === 'themes') ? 'themes' : 'templates', pick = (q && q.get && C.themes[q.get('theme')]) ? q.get('theme') : '', timer, idx = 0;
     root.innerHTML = '<div class="home">' + W.ui.header('main') + '<div id="hm-body"></div><div id="hm-ad"></div></div>';
     W.ui.bindHeader(root);

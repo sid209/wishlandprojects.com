@@ -258,7 +258,7 @@
       W.$$('[data-oc]', body).forEach(function (b) { b.onclick = function () { occId = b.dataset.oc; draw(); }; });
       var play = function () { W.router.go('/demo/' + occId + '-' + tid); };
       W.$('[data-prev]', body).onclick = play; W.$('#pv', body).onclick = play;
-      W.$('#use', body).onclick = function () { W.router.go('/home?tab=templates&theme=' + tid); };
+      W.$('#use', body).onclick = function () { W.router.go('/create'); };
       var kp = W.$('[data-kwp]', body); if (kp) kp.appendChild(W.kawaii.portrait('puppy', 96));
       if (W.hero3d) { try { cleanup.push(W.hero3d.cards(body)); } catch (e) { console.warn(e); } }
       if (W.tilt) W.$$('.tilt', body).forEach(function (n) { cleanup.push(W.tilt(n)); });

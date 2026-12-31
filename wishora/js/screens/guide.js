@@ -23,7 +23,7 @@
       }).join('') +
       '<div class="act-row"><button class="btn btn-gold btn-block" id="gd-go" type="button">Start creating</button></div><div id="gd-ad"></div></div>';
     W.ui.bindHeader(root, { backTo: '/more' });
-    W.$('#gd-go', root).onclick = function () { W.router.go('/home'); };
+    W.$('#gd-go', root).onclick = function () { W.router.go('/theme/romantic'); };
     W.$('#gd-ad', root).appendChild(W.ads.create('guide'));
   }, { auth: true, nav: 'more' });
 })();
