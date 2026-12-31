@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wishora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#211a39;
+  --muted:#817b91;
+  --lilac:#b49af8;
+  --pink:#f7b9cb;
+  --peach:#ffd0b6;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  padding:24px;
+  background:#fbf9ff;
+  color:var(--ink);
+  font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  overflow-x:hidden;
+}
+.page-glow{
+  position:fixed; inset:0; pointer-events:none; z-index:-1;
+  background:
+    radial-gradient(ellipse at 8% 12%,rgba(218,201,255,.42),transparent 32%),
+    radial-gradient(ellipse at 92% 28%,rgba(255,211,220,.38),transparent 28%),
+    radial-gradient(ellipse at 55% 90%,rgba(255,226,205,.32),transparent 35%);
+}
+.card{
+  position:relative;
+  max-width:640px;width:100%;
+  padding:56px 40px;
+  border-radius:32px;
+  background:rgba(255,255,255,.62);
+  border:1px solid rgba(255,255,255,.82);
+  box-shadow:0 8px 28px rgba(70,48,110,.08);
+  backdrop-filter:blur(18px);
+}
+h1{
+  font-family:'Outfit',Georgia,'Times New Roman',serif;
+  font-size:3.4rem;
+  margin-bottom:2px;
+  color:#302348;
+}
+.tagline{
+  font-family:'Outfit',Georgia,'Times New Roman',serif;
+  font-size:1.7rem;
+  margin-bottom:18px;
+  color:#675c79;
+}
+p.lead{
+  margin-bottom:32px;
+  line-height:1.6;
+  color:#675c79;
+}
+.more{
+  margin-top:34px;
+  padding-top:24px;
+  border-top:1px solid rgba(125,104,160,.09);
+}
+.more-label{
+  display:block;
+  margin-bottom:14px;
+  font-size:.72rem;
+  font-weight:600;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+a.project{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  padding:16px 18px;
+  border-radius:20px;
+  text-align:left;
+  text-decoration:none;
+  color:var(--ink);
+  background:rgba(255,255,255,.62);
+  border:1px solid rgba(255,255,255,.82);
+  box-shadow:0 8px 28px rgba(70,48,110,.08);
+  backdrop-filter:blur(18px);
+  transition:transform .2s ease,background .2s ease,border-color .2s ease;
+}
+a.project:hover{
+  transform:translateY(-2px);
+  background:rgba(255,255,255,.8);
+  border-color:rgba(255,255,255,.9);
+}
+.project-icon{
+  flex:none;
+  width:48px;
+  height:48px;
+  display:grid;
+  place-items:center;
+  border-radius:14px;
+  font-size:1.45rem;
+  background:linear-gradient(145deg,#a78bfa,#f4a8c3);
+  color:#fff;
+}
+.project-text{
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+}
+.project-text strong{
+  font-family:'Outfit',Georgia,'Times New Roman',serif;
+  font-size:1.22rem;
+  font-weight:700;
+  letter-spacing:.2px;
+  color:#302348;
+}
+.project-text small{
+  font-size:.82rem;
+  line-height:1.45;
+  color:var(--muted);
+}
+.project-arrow{
+  flex:none;
+  font-size:1.25rem;
+  color:#b49af8;
+  transition:transform .2s ease;
+}
+a.project:hover .project-arrow{transform:translateX(3px);}
+@media (max-width:520px){
+  body{padding:16px;align-items:flex-start}
+  .card{padding:38px 22px;border-radius:26px}
+  h1{font-size:2.7rem}
+  .tagline{font-size:1.45rem}
+  a.project{gap:12px;padding:14px}
+  .project-icon{width:42px;height:42px;font-size:1.25rem}
+  .project-text strong{font-size:1.08rem}
+}
+</style>
+</head><body>
+<div class="page-glow"></div>
+<main class="card">
+<h1>Wishora</h1>
+<p class="tagline">Create, share, surprise</p>
+<p class="lead">Wishora is available on Google Play.</p>
+<div class="more">
+  <span class="more-label">Get the app</span>
+  <a class="project" href="https://play.google.com/store/apps/details?id=com.wishora.app">
+    <span class="project-icon" aria-hidden="true">&#9654;</span>
+    <span class="project-text">
+      <strong>Get it on Google Play</strong>
+      <small>Install Wishora on Android.</small>
+    </span>
+    <span class="project-arrow" aria-hidden="true">&#8594;</span>
+  </a>
+</div>
+</main>
+</body>
+</html>
