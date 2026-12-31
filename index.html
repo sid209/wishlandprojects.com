@@ -33,7 +33,26 @@ body{
     radial-gradient(ellipse at 92% 28%,rgba(255,211,220,.38),transparent 28%),
     radial-gradient(ellipse at 55% 90%,rgba(255,226,205,.32),transparent 35%);
 }
+.sparkle{
+  position:absolute;
+  color:#fff;
+  opacity:.8;
+  animation:twinkle 2.6s ease-in-out infinite;
+}
+@keyframes twinkle{
+  0%,100%{opacity:.25;transform:scale(.7)}
+  50%{opacity:1;transform:scale(1.2)}
+}
+.floaty{
+  animation:float 5s ease-in-out infinite;
+}
+.floaty.delay{animation-delay:-2.2s;}
+@keyframes float{
+  0%,100%{transform:translateY(0) rotate(-3deg)}
+  50%{transform:translateY(-12px) rotate(3deg)}
+}
 .card{
+  position:relative;
   max-width:640px;width:100%;
   padding:56px 40px;
   border-radius:32px;
@@ -174,6 +193,14 @@ a.project:hover .project-arrow{transform:translateX(3px);}
   </span>
   <span class="project-arrow" aria-hidden="true">→</span>
 </a>
+<span class="sparkle" style="left:9%; top:18%; font-size:1.25rem;">✦</span>
+<span class="sparkle" style="right:34%; top:12%; font-size:0.875rem; animation-delay:-1s;">✧</span>
+<span class="sparkle" style="right:8%; bottom:23%; font-size:1.5rem; animation-delay:-.5s;">✦</span>
+<div class="floaty" style="left:5%; top:4%; width:64px; height:64px; display:grid; place-items:center; border-radius:20px; background:rgba(255,255,255,.7); font-size:1.875rem; box-shadow:0 14px 34px rgba(141,112,181,.33);">💌</div>
+<div class="floaty delay" style="right:6%; top:7%; width:55px; height:55px; display:grid; place-items:center; border-radius:999px; background:#fff3d9; font-size:1.25rem; box-shadow:0 10px 25px rgba(0,0,0,.15);">✨</div>
+<div class="floaty delay" style="bottom:3%; left:14%; width:58px; height:58px; display:grid; place-items:center; border-radius:18px; background:#e7dcff; font-size:1.875rem; box-shadow:0 10px 25px rgba(0,0,0,.15);">🎀</div>
+<div class="floaty" style="right:1%; top:8%; width:132px; height:132px; display:grid; place-items:center; border-radius:42px; border:1px solid rgba(255,255,255,.7); background:rgba(255,255,255,.45); font-size:3.75rem; box-shadow:0 25px 60px rgba(146,116,180,.26); backdrop-filter:blur(4px);">🎁</div>
+<div class="floaty" style="right:12%; bottom:8%; padding:8px 12px; border-radius:16px; background:rgba(255,255,255,.8); font-size:10px; font-weight:700; color:#72568d; box-shadow:0 10px 25px rgba(0,0,0,.15);">Made with ♡</div>
 </main>
 </body>
 </html>
