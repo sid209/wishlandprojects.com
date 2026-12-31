@@ -73,7 +73,9 @@
     });
   };
 
-  /* ---------------- Island New Year (3D island game) ---------------- */
+  /* ---------------- Island New Year (3D island game) ----------------
+     Opens straight into the island: the wish data is filled in and the start form is submitted for the visitor
+     (no start screen / no theme settings asked). */
   W.scenes.island = function (c) {
     var d = c.data || {};
     return frameScene(c, {
@@ -84,37 +86,43 @@
         try { win = fr.contentWindow; } catch (e) { return; }
         if (!win || !win.Island) return;
         var photos = (Array.isArray(data.photos) ? data.photos : []).filter(function (p) { return typeof p === 'string' && p; }).slice(0, 8);
+        /* The island's start form needs at least one photo: use the app's placeholder photos when the wish has none. */
+        var srcs = photos.length ? photos : [0, 1, 2, 3].map(function (i) { return W.art && W.art.placeholderPhoto ? W.art.placeholderPhoto(i) : ''; }).filter(Boolean);
         var info = {
           from: v(data.sender, 20) || 'You',
           to: v(data.recipient, 20) || 'Friend',
           letter: v(data.message, 400) || 'Happy New Year! Wishing you a wonderful year ahead.',
           wish: '',
-          photos: photos
+          photos: srcs
         };
         try {
-          /* Prefill the island's start form with the wish details (the visitor still taps "Enter the island"). */
           win.Island.load(info);
           var doc = fr.contentDocument || win.document;
-          if (doc) {
-            var set = function (id, val) { var f = doc.getElementById(id); if (f && val) f.value = val; };
-            set('sfrom', info.from); set('sto', info.to); set('sletter', info.letter);
-            /* Put the wish photos into the island's own photo input as real files, so its submit works unchanged. */
+          if (!doc) return;
+          /* Hide the island's start screen while the wish data is submitted (shown again only if opening fails). */
+          var startEl = doc.getElementById('start');
+          if (startEl) startEl.style.display = 'none';
+          setTimeout(function () { try { if (startEl && startEl.isConnected) startEl.style.display = ''; } catch (e) { } }, 3500);
+          var set = function (id, val) { var f = doc.getElementById(id); if (f && val) f.value = val; };
+          set('sfrom', info.from); set('sto', info.to); set('sletter', info.letter);
+          /* Convert the wish photos to real files for the island's own photo input, then submit its start form. */
+          var open = function (files) {
             var inp = doc.getElementById('sphotos');
-            if (inp && photos.length && typeof DataTransfer === 'function' && typeof File === 'function') {
-              Promise.all(photos.map(function (src, i) {
-                return fetch(src).then(function (r) { return r.blob(); }).then(function (b) {
-                  return new File([b], 'memory-' + (i + 1) + '.jpg', { type: b.type || 'image/jpeg' });
-                }).catch(function () { return null; });
-              })).then(function (files) {
-                files = files.filter(Boolean);
-                if (!files.length) return;
-                var dt = new DataTransfer();
-                files.forEach(function (f) { dt.items.add(f); });
-                try { inp.files = dt.files; inp.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) { }
-              });
+            if (inp && files.length && typeof DataTransfer === 'function') {
+              try { var dt = new DataTransfer(); files.forEach(function (f) { dt.items.add(f); }); inp.files = dt.files; inp.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) { }
             }
-          }
-        } catch (e) { console.warn('Island prefill:', e); }
+            var go = doc.getElementById('go');
+            if (go) go.click();
+            else { var form = doc.getElementById('setup'); if (form && form.requestSubmit) form.requestSubmit(); }
+          };
+          if (typeof fetch === 'function' && typeof File === 'function') {
+            Promise.all(srcs.map(function (src, i) {
+              return fetch(src).then(function (r) { return r.blob(); }).then(function (b) {
+                return new File([b], 'memory-' + (i + 1) + '.jpg', { type: b.type || 'image/jpeg' });
+              }).catch(function () { return null; });
+            })).then(function (files) { open(files.filter(Boolean)); }).catch(function () { open([]); });
+          } else open([]);
+        } catch (e) { console.warn('Island open:', e); }
       }
     });
   };

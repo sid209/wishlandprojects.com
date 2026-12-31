@@ -111,6 +111,9 @@ module.exports = {
     /* New Year scene is a full-screen embedded theme; photo + ny settings are part of custom */
     const nyScene = W.scenes.nyfire({ data: Object.assign({}, DATA_OK, { custom: W.engine.normCustom({ photo: { style: 'carousel', frame: 'gold', label: 'Moments' }, ny: { pin: '2468' } }) }), theme: W.catalog.theme('fireworks') });
     ctx.check('nyfire scene builds a full-screen frame with destroy()', !!(nyScene && nyScene.el && typeof nyScene.destroy === 'function'));
+    ctx.check('island theme builds its island game + board', JSON.stringify(B('newyear', 'island', DATA_OK).scenes) === JSON.stringify(['island', 'board']));
+    const islScene = W.scenes.island({ data: Object.assign({}, DATA_OK, { photos: [] }) });
+    ctx.check('island scene builds a full-screen frame with destroy()', !!(islScene && islScene.el && typeof islScene.destroy === 'function'));
     const nycp = W.engine.normCustom({ photo: { style: 'book', frame: 'rose', captions: false, label: 'Us' } });
     ctx.check('photo display style / frame / captions are kept for the New Year theme',
       nycp.photo.style === 'book' && nycp.photo.frame === 'rose' && nycp.photo.captions === false && nycp.photo.label === 'Us');

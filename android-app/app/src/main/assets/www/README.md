@@ -2,6 +2,7 @@
 
 ## v7.40 - New Year and Island New Year playable themes (first two in the theme list)
 - New themes: **New Year** (fireworks story: PIN -> match -> fuse -> rocket -> midnight show -> photos -> letter -> video) and **Island New Year** (3D island game). Both run in a full-screen embedded page.
+- **Island New Year opens the game directly**: the island's start form is filled from the wish (names, letter, photos; placeholder photos when the wish has none) and submitted for the visitor - no start screen and no theme settings are asked for this theme.
 - New Year works like every other theme: theme tile + icon, palette, colours from the Colours panel (applied inside the theme), "Edit this page" pencils, "New Year" tab in Advanced (show title, year, 4-digit PIN, letter message, sign-off, YouTube video, photo display style / frame / captions / caption word), Add page, final page.
 - The app's photo settings now apply inside the New Year game too: display style (Polaroids / Slider / Photo book / 3D ring), frame (none / gold / white / rose), captions and the caption word (on the photo page; frames also on the rope photos).
 - **Ask once on create:** when the user starts to create with the New Year theme (Create page, Use This Template, Use this theme, or the preview), the app asks the New Year theme settings once (PIN, show year, show title, photo style, frame, captions) and saves them to `custom.ny` / `custom.photo`; a "New Year theme" box on the Create page shows the current values and can reopen the sheet. "Use this theme" carries the chosen theme into Create.
