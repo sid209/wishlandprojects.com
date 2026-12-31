@@ -26,11 +26,22 @@ body {
 main {
   max-width: 480px;
   width: 100%;
-  padding: 48px 32px;
-  border-radius: 24px;
+  padding: 56px 40px;
+  border-radius: 28px;
   background: #fff;
+  box-shadow: 0 18px 45px rgba(123, 74, 104, 0.18);
   text-align: center;
-  color: var(--ink-plum);
+  position: relative;
+  overflow: hidden;
+}
+main::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: linear-gradient(90deg, var(--accent-rose), var(--accent-pink), var(--accent-gold));
 }
 h1 {
   font-size: 2.8rem;
@@ -43,7 +54,7 @@ h1 {
   color: var(--accent-rose);
 }
 .lead {
-  margin: 0 auto 28px;
+  margin: 0 auto 32px;
   max-width: 44ch;
   line-height: 1.6;
   color: var(--ink-plum);
@@ -51,7 +62,7 @@ h1 {
 .btn {
   display: inline-block;
   min-height: 48px;
-  padding: 0 22px;
+  padding: 0 26px;
   border-radius: 999px;
   background: var(--cta-surface);
   color: var(--ink-plum);
@@ -59,6 +70,7 @@ h1 {
   font-size: 17px;
   text-decoration: none;
   text-align: center;
+  border: 1px solid var(--accent-rose);
 }
 .btn:hover {
   background: #f2b3c9;
