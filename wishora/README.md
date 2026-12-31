@@ -1,5 +1,11 @@
 # Wishora v7.5 - bigger, richer 2D art inside the wish pages
 
+## v7.40 - New Year and Island New Year playable themes (first two in the theme list)
+- New themes: **New Year** (fireworks story: PIN -> match -> fuse -> rocket -> midnight show -> photos -> letter -> video) and **Island New Year** (3D island game). Both run in a full-screen embedded page.
+- New Year works like every other theme: theme tile + icon, palette, colours from the Colours panel (applied inside the theme), "Edit this page" pencils, "New Year" tab in Advanced (show title, year, 4-digit PIN, letter message, sign-off, YouTube video), Add page, final page.
+- Files: `themes/newyear/*`, `island-newyear/*` (copies under the app), `js/wish-engine/newyear-scenes.js` (scenes `nyfire`, `island`), `css/newyear.css`. Registered in `catalog.js`, `engine.js` (`ALL_SCENES`, `custom.ny`), `inlineedit.js`, `index.html`, `service-worker.js`.
+- Tests: 13 themes, 117 templates (9 occasions x 13 themes), service worker `wishora-v7-40`.
+
 ## v7.15 - Cinematic story (first theme of the "playable" rebuild)
 - Cinematic flow: Tap to begin -> curtain "Now showing" -> countdown starts by itself (Birthday with an age counts 0 up to the age with floating balloons, other wishes count 3-2-1) -> celebration -> **Photo board** (polaroids drop in, drag them, tap to zoom) -> **Chat** (the message arrives bubble by bubble in a phone) -> voice (if recorded) -> final page.
 - "Pages" tab removed from Advanced (each theme now has its own fixed story). Advanced = Colours (+ Game for Kawaii). Guide updated.

@@ -8,9 +8,31 @@
   function el(html) { var d = document.createElement('div'); d.innerHTML = html; return d.firstElementChild; }
   function youtubeId(u) { var m = String(u || '').match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/); return m ? m[1] : ''; }
 
+  /* Theme colours from the app's customise panel (optional). Sets CSS variables used by style.css. */
+  function applyPal(pal) {
+    if (!pal || typeof pal !== 'object') return;
+    var hex = function (v) { return typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : ''; };
+    var h = document.documentElement.style, p = {};
+    ['bg1', 'bg2', 'accent', 'paper', 'ink', 'glow', 'btn'].forEach(function (k) { var v = hex(pal[k]); if (v) p[k] = v; });
+    /* derive a darker third stop for background gradients */
+    function darken(v, f) {
+      var n = parseInt(v.slice(1), 16), r = Math.round((n >> 16 & 255) * f), g = Math.round((n >> 8 & 255) * f), b = Math.round((n & 255) * f);
+      return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+    }
+    if (p.bg1) h.setProperty('--ny-bg1', p.bg1);
+    if (p.bg2) { h.setProperty('--ny-bg2', p.bg2); h.setProperty('--ny-bg3', darken(p.bg2, .62)); }
+    if (p.accent) { h.setProperty('--ny-accent', p.accent); h.setProperty('--ny-glow', p.glow || p.accent); }
+    if (p.btn) h.setProperty('--ny-btn2', p.btn);
+    if (p.paper) h.setProperty('--ny-paper', p.paper);
+    if (p.ink) h.setProperty('--ny-ink', p.ink);
+    if (p.btn) h.setProperty('--ny-btn-ink', p.ink || '#2a1800');
+    document.documentElement.classList.add('ny-pal');
+  }
+
   function mount(root, data) {
-    var cfg = Object.assign({ pin: '2027', name: '', sender: '', year: '2027', message: '', photos: [], video: '', youtube: '' }, data || {});
+    var cfg = Object.assign({ pin: '2027', name: '', sender: '', year: '2027', message: '', photos: [], video: '', youtube: '', signoff: '', title: '', showSetup: true, pal: null }, data || {});
     cfg.photos = (cfg.photos || []).slice(0, 8);
+    applyPal(cfg.pal);
     var stage = el('<div class="stage"><canvas class="fx"></canvas></div>');
     root.innerHTML = ''; root.appendChild(stage);
     var cv = stage.firstChild, cx = cv.getContext('2d'), parts = [], flames = [], current = null, timers = [], frameHook = null, last = 0, VW = 0, VH = 0;
@@ -116,8 +138,10 @@
         };
         pad.appendChild(b);
       });
-      var gear = el('<button type="button" class="gear" aria-label="Test setup">⚙</button>');
-      gear.onclick = setup; page.appendChild(gear);
+      if (cfg.showSetup !== false) {
+        var gear = el('<button type="button" class="gear" aria-label="Test setup">⚙</button>');
+        gear.onclick = setup; page.appendChild(gear);
+      }
     }
 
     /* ---------- shared: match box + match stick ---------- */
@@ -281,7 +305,7 @@
         var crowd = el('<img class="crowd" alt="">'); crowd.src = Show.crowd(pw, ph * .24); page.appendChild(crowd);
         page.classList.add('showtime');
         parts.length = 0;
-        show = Show.create({ w: VW, h: VH, year: cfg.year, name: cfg.name, add: add, sprite: A.sprite, sound: S });
+        show = Show.create({ w: VW, h: VH, year: cfg.year, name: cfg.name, title: cfg.title, add: add, sprite: A.sprite, sound: S });
         next = nextBtn(page, 'Next ›', photoPage); next.hidden = true;
       }
       page.addEventListener('pointerdown', function (e) { if (show && !e.target.closest('button')) { var s = stage.getBoundingClientRect(); show.tap(e.clientX - s.left, e.clientY - s.top); } });
@@ -369,7 +393,8 @@
     /* ---------- 5. letter ---------- */
     function letterPage(page) {
       var wrap = el('<div class="letterwrap"><div class="paper"></div></div>');
-      wrap.firstChild.textContent = 'Dear ' + cfg.name + ',\n\n' + cfg.message + '\n\n- ' + cfg.sender;
+      var tail = cfg.signoff ? (cfg.signoff + '\n' + cfg.sender) : ('- ' + cfg.sender);
+      wrap.firstChild.textContent = 'Dear ' + cfg.name + ',\n\n' + cfg.message + '\n\n' + tail;
       var next;
       burnReveal(page, wrap, [{ node: wrap }], function () { next.hidden = false; });
       next = nextBtn(page, 'Next ›', videoPage); next.hidden = true;

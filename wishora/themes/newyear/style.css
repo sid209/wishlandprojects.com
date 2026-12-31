@@ -1,5 +1,19 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{--ny-bg1:#2a2f7a;--ny-bg2:#0b0e30;--ny-bg3:#05061a;--ny-accent:#ffd36e;--ny-glow:#ffb84d;--ny-btn2:#ffb02e;--ny-paper:#fbf4e2;--ny-ink:#3d2414;--ny-btn-ink:#3a1c00}
 html,body{height:100%;background:#02030d;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff}
+/* Theme colours from the app's Colours panel (set by newyear.js applyPal). */
+html.ny-pal body,html.ny-pal .stage{background:var(--ny-bg3)}
+html.ny-pal .page{background:radial-gradient(circle at 50% 12%,var(--ny-bg1),var(--ny-bg2) 55%,var(--ny-bg3))}
+html.ny-pal h1{color:var(--ny-accent);text-shadow:0 0 18px var(--ny-glow)}
+html.ny-pal .dots i{border-color:var(--ny-accent)}
+html.ny-pal .dots i.on{background:var(--ny-accent);box-shadow:0 0 12px var(--ny-accent)}
+html.ny-pal .pad button:active{background:var(--ny-accent)}
+html.ny-pal .btn{background:linear-gradient(var(--ny-accent),var(--ny-btn2));color:var(--ny-btn-ink);box-shadow:0 6px 20px var(--ny-glow)}
+html.ny-pal .pct{color:var(--ny-accent)}
+html.ny-pal .paper{background:radial-gradient(circle,#0000 55%,#7a52201f),repeating-linear-gradient(var(--ny-paper) 0 31px,#c9b28e 31px 32px);color:var(--ny-ink)}
+html.ny-pal .screen{border-color:var(--ny-accent)}
+html.ny-pal .sub,html.ny-pal .screen p{color:#e6e2ff}
+html.ny-pal .words span,html.ny-pal .words b{background:linear-gradient(175deg,#fff7c9 15%,var(--ny-accent) 42%,#8d5d12 55%,var(--ny-accent) 72%,#b9801f);-webkit-background-clip:text;background-clip:text}
 #ny{display:flex;justify-content:center;height:100%}
 .stage{position:relative;width:100%;max-width:460px;height:100vh;height:100dvh;overflow:hidden;perspective:1400px;user-select:none;-webkit-user-select:none;background:#070a24}
 .page{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 18px 20px;background:radial-gradient(circle at 50% 12%,#2a2f7a,#0b0e30 55%,#05061a);transform-origin:left center;backface-visibility:hidden;overflow:hidden}

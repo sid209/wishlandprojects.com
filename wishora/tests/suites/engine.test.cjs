@@ -99,6 +99,15 @@ module.exports = {
     ctx.check('photo label tags stripped', cust.photo.label === 'bLab/b');
     ctx.check('skip list filtered to a-z scene names', JSON.stringify(cust.skip) === JSON.stringify(['photos', 'voice']));
     ctx.check('unknown letterStyle falls back to auto', cust.letterStyle === 'auto');
+    /* New Year theme customisation: PIN / year / show title sanitised, invalid values dropped */
+    const nyc = W.engine.normCustom({ ny: { pin: '12ab', year: '2030', title: '<b>My</b>   Year', extra: 'x' } });
+    ctx.check('ny custom: valid year + clean title kept, bad PIN dropped, no unknown keys',
+      nyc.ny.year === '2030' && nyc.ny.title === 'bMy/b Year' && !nyc.ny.pin && !('extra' in nyc.ny));
+    const nyc2 = W.engine.normCustom({ ny: { pin: '2468' } });
+    ctx.check('ny custom: 4-digit PIN kept, empty when not set',
+      nyc2.ny.pin === '2468' && Object.keys(W.engine.normCustom({}).ny).length === 0);
+    ctx.check('fireworks theme builds its New Year page + board',
+      JSON.stringify(B('newyear', 'fireworks', DATA_OK).scenes) === JSON.stringify(['nyfire', 'board']));
     const skipBuild = B('birthday', 'pastel', {
       recipient: 'Riya',
       custom: { skip: ['celebration'] }

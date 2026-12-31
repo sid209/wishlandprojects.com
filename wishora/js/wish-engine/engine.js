@@ -41,7 +41,12 @@
   /** User customisation (colours, texts, photo display, scenes). Always sanitised: nothing here can inject markup. */
   function normCustom(c) {
     c = c && typeof c === 'object' ? c : {};
-    var out = { pal: {}, text: {}, photo: { style: 'auto', frame: 'none', captions: true, label: 'Memory' }, skip: [], letterStyle: 'auto', pages: null, art: {}, addGame: c && c.addGame === true };
+    var out = { pal: {}, text: {}, photo: { style: 'auto', frame: 'none', captions: true, label: 'Memory' }, skip: [], letterStyle: 'auto', pages: null, art: {}, addGame: c && c.addGame === true, ny: {} };
+    if (c.ny && typeof c.ny === 'object') {
+      if (typeof c.ny.pin === 'string' && /^\d{4}$/.test(c.ny.pin)) out.ny.pin = c.ny.pin;
+      if (typeof c.ny.year === 'string' && /^\d{4}$/.test(c.ny.year)) out.ny.year = c.ny.year;
+      if (typeof c.ny.title === 'string') { var t = c.ny.title.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30); if (t) out.ny.title = t; }
+    }
     if (c && c.art && typeof c.art === 'object') ['opening', 'celebration', 'reveal'].forEach(function (k) { var v = c.art[k]; if (typeof v === 'string' && /^[A-Za-z]{2,12}$/.test(v) && typeof W.art[v] === 'function') out.art[k] = v; });
     if (Array.isArray(c.pages)) { var seen = {}; out.pages = c.pages.filter(function (x) { if (ALL_SCENES.indexOf(x) < 0 || x === 'board' || seen[x]) return false; seen[x] = 1; return true; }).slice(0, 12); out.pages.push('board'); }
     PKEYS.forEach(function (k) { if (c.pal && typeof c.pal[k] === 'string' && HEX.test(c.pal[k])) out.pal[k] = c.pal[k]; });

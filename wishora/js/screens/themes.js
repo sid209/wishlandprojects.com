@@ -46,9 +46,9 @@
     var kwDef = { love: T0.kawaiiFinale }, kw = K.normalise(draft.data.kawaii, kwDef);
     var pal0 = th.pal, api, area, mode = 'normal';
     try { mode = localStorage.getItem('wishora.edmode') === 'advanced' ? 'advanced' : 'normal'; } catch (e) { }
-    mode = (startTab === "colours" || startTab === "scenes" || startTab === "game") ? "advanced" : "normal";
+    mode = (startTab === "colours" || startTab === "scenes" || startTab === "game" || startTab === "nyfire") ? "advanced" : "normal";
     function tabsNow() {
-      if (mode === 'advanced') { var a = [['colours', 'Colours']]; if (draft.themeId !== 'kawaii') a.push(['addpage', 'Add page']); if (draft.themeId === 'kawaii' || cu.addGame) a.push(['game', 'Game']); return a; }
+      if (mode === 'advanced') { var a = [['colours', 'Colours']]; if (draft.themeId !== 'kawaii') a.push(['addpage', 'Add page']); if (draft.themeId === 'kawaii' || cu.addGame) a.push(['game', 'Game']); if (draft.themeId === 'fireworks') a.push(['nyfire', 'New Year']); return a; }
       return [['page', 'This page']];
     }
     var tab = (tabsNow().some(function (t) { return t[0] === startTab; }) ? startTab : tabsNow()[0][0]);
@@ -65,6 +65,7 @@
       W.$$('[data-sk]', area).forEach(function (i) { var k = i.dataset.sk, at = cu.skip.indexOf(k); if (!i.checked && at < 0) cu.skip.push(k); if (i.checked && at >= 0) cu.skip.splice(at, 1); });
       W.$$('[data-g]', area).forEach(function (b) { kw.gifts[b.dataset.g] = b.checked; });
       W.$$('[data-lb]', area).forEach(function (b) { kw.labels[b.dataset.lb] = b.value; });
+      W.$$('[data-ny]', area).forEach(function (i) { cu.ny = cu.ny || {}; var k = i.dataset.ny, v = i.value.replace(/\s+/g, ' ').trim(); if (k === 'pin' || k === 'year') v = v.replace(/\D/g, '').slice(0, 4); if (v) cu.ny[k] = v; else delete cu.ny[k]; });
       kw = K.normalise(kw, kwDef);
     }
     function textRows(sec, intro) {
@@ -93,6 +94,8 @@
       if (type === 'letter') return '<p class="muted small">Choose how the letter looks and the sign-off. The message itself is written on the Create page.</p>' + signoffField() + letterPick();
       if (type === 'kawaii') return section('game');
       if (type === 'xmas') return '<p class="muted small">Santa drops gifts on the cottage, snowman and tree. The letter shows your message from the Create page.</p>' + signoffField();
+      if (type === 'nyfire') return section('nyfire');
+      if (type === 'island') return '<p class="muted small">The 3D island game. Names, letter and photos come from the Create page.</p>' + signoffField();
       if (type === 'song') return '<p class="muted small">Add a YouTube song or video. Without a link, the page plays the theme music.</p>' + songBlock();
       if (type === 'gifts') return textRows('Gifts', intro) + songBlock() + '<h4 class="ed-h">Letter gift</h4>' + signoffField() + letterPick();
       if (type === 'board') return textRows('Final page', intro) + '<label class="ed-f"><span>Final message (shown in the gift)</span><input class="input sm" data-fm maxlength="140" value="' + esc(draft.data.finalMessage || '') + '" placeholder="e.g. You are loved more than you know."></label>';
@@ -109,6 +112,16 @@
       }
       if (t === 'addpage') {
         return '<p class="muted small">Add an extra page to this wish. It is placed just before the final page.</p><label class="chk addpg"><input type="checkbox" data-addgame' + (cu.addGame ? ' checked' : '') + '><span class="box">' + ic('check', 16) + '</span><span><b>Kawaii Walk game</b><br><small class="muted">A cute animal walks with you, collecting flowers, cookies and plushies. Customise it in the Game tab.</small></span></label>';
+      }
+      if (t === 'nyfire') {
+        var ny = cu.ny || {};
+        var defYear = String(new Date().getFullYear() + 1);
+        return '<p class="muted small">The New Year story: enter the PIN, strike the match, light the fuse and watch the midnight fireworks. Your message and photos are used on the letter and photo pages.</p>' +
+          '<label class="ed-f"><span>Letter message (can also be written on the Create page)</span><textarea class="textarea" data-msg rows="4" maxlength="500" placeholder="Your New Year message...">' + esc(draft.data.message || '') + '</textarea></label>' +
+          '<label class="ed-f"><span>Big show title (stamped over the clock)</span><input class="input sm" data-ny="title" maxlength="30" value="' + esc(ny.title || '') + '" placeholder="Happy New Year"></label>' +
+          '<label class="ed-f"><span>Show year</span><input class="input sm" data-ny="year" inputmode="numeric" maxlength="4" value="' + esc(ny.year || defYear) + '" placeholder="' + esc(defYear) + '"></label>' +
+          '<label class="ed-f"><span>4-digit PIN to open the story</span><input class="input sm" data-ny="pin" inputmode="numeric" maxlength="4" value="' + esc(ny.pin || '2027') + '" placeholder="2027"></label>' +
+          signoffField() + songBlock();
       }
       if (t === 'texts') {
         var last = '';

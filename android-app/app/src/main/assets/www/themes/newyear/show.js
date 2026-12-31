@@ -50,12 +50,25 @@
     return k;
   }
 
-  function neon(W, year) {
-    var fs = Math.min(50, W * .13), k = cnv(W, fs * 4.2), g = k.g;
+  /* Split a custom show title into two lines (e.g. "Happy New Year" -> HAPPY / NEW YEAR). */
+  function titleLines(t) {
+    t = String(t || '').replace(/\s+/g, ' ').trim().toUpperCase();
+    if (!t) return ['HAPPY', 'NEW YEAR'];
+    var w = t.split(' ');
+    if (w.length === 1) return [w[0], ''];
+    if (w.length === 2) return w;
+    var a = [w[0]], b = w.slice(1);
+    /* keep the two lines roughly balanced */
+    while (b.length > 1 && a.join(' ').length < b.join(' ').length) a.push(b.shift());
+    return [a.join(' '), b.join(' ')];
+  }
+  function neon(W, year, title) {
+    var fs = Math.min(50, W * .13), k = cnv(W, fs * 4.2), g = k.g, TL = titleLines(title);
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-    [['HAPPY', fs, fs * .8], ['NEW YEAR', fs, fs * 1.95], [year, fs * 1.4, fs * 3.35]].forEach(function (L) {
+    [TL[0] ? [TL[0], fs, fs * .8] : null, TL[1] ? [TL[1], fs, TL[0] ? fs * 1.95 : fs * .8] : null, [year, fs * 1.4, TL[1] ? fs * 3.35 : fs * 1.95]].filter(Boolean).forEach(function (L) {
+      L = L.slice();
       g.font = '900 ' + L[1] + 'px Arial, Helvetica, sans-serif';
-      while (g.measureText(L[0]).width > W * .9) { L[1] -= 2; g.font = '900 ' + L[1] + 'px Arial, Helvetica, sans-serif'; }
+      while (g.measureText(L[0]).width > W * .9 && L[1] > 12) { L[1] -= 2; g.font = '900 ' + L[1] + 'px Arial, Helvetica, sans-serif'; }
       g.shadowColor = '#ff9d1c'; g.shadowBlur = 24; g.strokeStyle = '#ffb84a'; g.lineWidth = 5; g.strokeText(L[0], W / 2, L[2]);
       g.shadowBlur = 8; g.strokeStyle = '#fff6d8'; g.lineWidth = 2; g.strokeText(L[0], W / 2, L[2]);
       g.shadowBlur = 0; g.fillStyle = 'rgba(60,30,0,.55)'; g.fillText(L[0], W / 2, L[2]);
@@ -66,9 +79,9 @@
     k.pts = pts; return k;
   }
 
-  function create(o) {                 // o: {w, h, year, name, add, sprite, sound}
+  function create(o) {                 // o: {w, h, year, name, title, add, sprite, sound}
     var W = o.w, H = o.h, S = o.sound, cy = H * .3, R = Math.min(W * .4, H * .21);
-    var face = clockFace(R), text = neon(W, o.year), t = 0, nextBurst = 0, fount = 0, lastTick = -1, struck = false, rang = false, hearted = false, heart = [];
+    var face = clockFace(R), text = neon(W, o.year, o.title), t = 0, nextBurst = 0, fount = 0, lastTick = -1, struck = false, rang = false, hearted = false, heart = [];
     for (var i = 0; i < 110; i++) {
       var a = i / 110 * 6.284, s = Math.min(W * .0285, H * .017);
       heart.push([W / 2 + 16 * Math.pow(Math.sin(a), 3) * s, cy - (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) * s]);

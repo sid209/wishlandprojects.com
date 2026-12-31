@@ -41,22 +41,28 @@
 
   /* ---------------- New Year Fireworks (PIN / match / rocket / show) ---------------- */
   W.scenes.nyfire = function (c) {
-    var d = c.data || {};
+    var d = c.data || {}, th = c.theme || (W.catalog && W.catalog.theme('fireworks')) || {}, cu = d.custom || {}, ny = cu.ny || {};
+    /* Theme palette + the user's Colours choices, exactly like the other themes (applyTheme). */
+    var pal = Object.assign({}, th.pal || {}, cu.pal || {});
     return frameScene(c, {
       title: 'New Year fireworks game',
-      src: 'themes/newyear/index.html',
+      src: 'themes/newyear/index.html?v=740',
       onLoad: function (fr, data) {
         var win = fr.contentWindow;
         var photos = (Array.isArray(data.photos) ? data.photos : []).filter(function (p) { return typeof p === 'string' && p; }).slice(0, 8);
         var cfg = {
-          pin: '2027',
+          pin: ny.pin || '2027',
           name: v(data.recipient, 40) || 'Friend',
           sender: v(data.sender, 40) || 'Someone special',
-          year: String(new Date().getFullYear() + 1),
+          year: ny.year || String(new Date().getFullYear() + 1),
+          title: ny.title || '',
+          signoff: v(data.signoff, 60),
           message: v(data.message, 500) || 'May the new year bring you lots of happiness, good health and every wish of yours come true.',
           photos: photos,
           video: '',
-          youtube: data.youtube && data.youtube.id ? 'https://www.youtube.com/watch?v=' + data.youtube.id : ''
+          youtube: data.youtube && data.youtube.id ? 'https://www.youtube.com/watch?v=' + data.youtube.id : '',
+          pal: pal,
+          showSetup: false
         };
         try { win.postMessage({ type: 'nyfire:config', config: cfg }, '*'); } catch (e) { }
       }
