@@ -81,7 +81,7 @@
         wish.occasionId = d.occasionId; wish.themeId = d.themeId; wish.templateId = d.occasionId + '-' + d.themeId; wish.title = C.occLabel(d.occasionId, data) + ' for ' + data.recipient;
         wish.data = JSON.parse(JSON.stringify(data));
         var r = W.wishes.save(wish);
-        if (!r.ok) throw new Error(r.error === 'quota' ? 'Your device storage is full. Remove a photo or delete old wishes, then retry.' : 'Storage is blocked in this browser, so the wish could not be saved.');
+        if (!r.ok) throw new Error(r.error === 'quota' ? 'Your device storage is full. Remove a photo or delete old wishes, then retry.' : r.error === 'daily limit' ? 'You can create at most 3 new wishes per day. Try again tomorrow.' : 'Storage is blocked in this browser, so the wish could not be saved.');
         pg.style.width = '100%'; await W.sleep(250);
         W.wishes.draft.clear(); W.router.go('/saved/' + encodeURIComponent(wish.id), { replace: true });
       } catch (e) {

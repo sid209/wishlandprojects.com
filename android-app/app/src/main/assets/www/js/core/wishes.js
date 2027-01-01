@@ -1,5 +1,5 @@
 /* ===== wishes.js - wishes + draft persistence (SIMULATED local storage; backend pending)
-   A device may create at most 3 new wishes (cards) per day. ===== */
+   A device may create at most 3 new wishes (cards) per day; received wishes are exempt. ===== */
 (function () {
   'use strict';
   var W = window.W = window.W || {};
@@ -18,8 +18,9 @@
     /** returns {ok, wish?, error?} */
     save: function (wish) {
       var list = all(), now = Date.now(), i = list.findIndex(function (w) { return w.id === wish.id; });
-      /* Daily creation limit: at most MAX_NEW_PER_DAY new wishes per day. */
-      if (i < 0) {
+      /* Daily creation limit: at most MAX_NEW_PER_DAY new wishes per day.
+         Received wishes are not new creations, so they are exempt. */
+      if (i < 0 && !wish.received) {
         var dayAgo = now - DAY_MS;
         var recent = list.filter(function (w) { return w.createdAt && w.createdAt >= dayAgo; }).length;
         if (recent >= MAX_NEW_PER_DAY) return { ok: false, error: 'daily limit' };

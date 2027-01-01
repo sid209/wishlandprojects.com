@@ -64,21 +64,27 @@ module.exports = {
     ctx.check('start-up sync uploads wishes missing from the cloud', calls.length === 1 && calls[0].body.id === oldWish.id, calls.length);
     ctx.check('synced wish is marked as online', (W.wishes.get(oldWish.id).cloudAt || 0) > 0);
 
+    /* daily creation limit: at most 3 new wishes (cards) per day.
+       Counted so far: wish, oldWish. A 3rd is allowed, a 4th is rejected. */
+    const third = { id: 'third12345678901', occasionId: 'birthday', themeId: 'pastel', data: { recipient: 'T', photos: [], voice: null, song: null, pinRec: null }, status: 'active' };
+    const r3 = W.wishes.save(third);
+    ctx.check('a 3rd new wish in a day is allowed', r3.ok === true && !!W.wishes.get(third.id), JSON.stringify(r3));
+    await new Promise((r) => setTimeout(r, 10));   // let the background publish of `third` settle
+    const fourth = { id: 'fourth12345678901', occasionId: 'birthday', themeId: 'pastel', data: { recipient: 'D', photos: [], voice: null, song: null, pinRec: null }, status: 'active' };
+    const r4 = W.wishes.save(fourth);
+    ctx.check('a 4th new wish in a day is rejected', r4.ok === false && r4.error === 'daily limit', JSON.stringify(r4));
+    ctx.check('rejected wish is not stored', !!W.wishes.get(fourth.id) === false);
+
     /* wishes received from a shared link must never be re-uploaded to the cloud
-       (extra KV writes, and media could come back after the claim deleted it) */
+       (extra KV writes, and media could come back after the claim deleted it).
+       They are not new creations, so the daily limit does not apply to them. */
     calls.length = 0;
     const received = { id: 'received1234567890ab', received: true, occasionId: 'birthday', themeId: 'pastel', data: { recipient: 'R', photos: [], voice: null, song: null, pinRec: null }, status: 'active' };
     W.wishes.save(received);
     W.wishes.syncAll();
     await new Promise((r) => setTimeout(r, 10));
     ctx.check('received wishes are not republished to the cloud', calls.length === 0, calls.length);
-    ctx.check('received wish is still stored locally', !!W.wishes.get(received.id));
-
-    /* daily creation limit: at most 3 new wishes per day */
-    const fourth = { id: 'fourth12345678901', occasionId: 'birthday', themeId: 'pastel', data: { recipient: 'D', photos: [], voice: null, song: null, pinRec: null }, status: 'active' };
-    const r4 = W.wishes.save(fourth);
-    ctx.check('a 4th new wish in a day is rejected', r4.ok === false && r4.error === 'daily limit', JSON.stringify(r4));
-    ctx.check('rejected wish is not stored', !!W.wishes.get(fourth.id) === false);
+    ctx.check('received wish is still stored locally (limit does not apply)', !!W.wishes.get(received.id));
 
     /* anonymous visit tracking: one random id per install, coarse geo only */
     W.cloudConfig = { enabled: true, base: 'https://wishora.example/' };
