@@ -3,7 +3,7 @@
    - Navigation + same-origin GETs: network-first, fall back to cache (so updates always win when online).
    - When you ship a new version, bump CACHE_VERSION; old caches are deleted on activate.
    - The new worker waits until the page asks it to take over (no surprise reloads mid-wish). */
-const CACHE_VERSION = 'wishora-v7-39';
+const CACHE_VERSION = 'wishora-v7-41';
 const SHELL = [
   './', 'index.html', 'about.html', 'privacy.html', 'terms.html', 'manifest.webmanifest',
   'css/tokens.css', 'css/base.css', 'css/screens.css', 'css/wish.css', 'css/pastel.css', 'css/christmas.css', 'css/ads.css', 'css/static.css', 'assets/guide/g1_theme.webp', 'assets/guide/g2_preview.webp', 'assets/guide/g3_colours.webp', 'assets/guide/g4_adv.webp', 'assets/guide/g5_addpage.webp', 'assets/guide/g6_pencil.webp', 'assets/guide/g7_photos.webp', 'assets/guide/g9_gifts.webp', 'assets/guide/g10_game.webp', 'assets/guide/g11_save.webp', 'assets/guide/g12_share.webp', 'js/ads-config.js', 'js/core/ads.js',

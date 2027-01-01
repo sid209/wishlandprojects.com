@@ -10,7 +10,7 @@
   'use strict';
   var W = window.W = window.W || {};
   W.adsConfig = {
-    mode: 'demo',
+    mode: 'off',
     client: 'ca-pub-XXXXXXXXXXXXXXXX',
     slots: { home: '0000000000', wishes: '0000000000', about: '0000000000', guide: '0000000000' },
     /* Google's OFFICIAL TEST ids (AdMob). They always serve a labelled "Test Ad" and never earn money.

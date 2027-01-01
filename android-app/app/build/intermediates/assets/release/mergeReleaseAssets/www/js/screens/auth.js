@@ -126,6 +126,8 @@
     var mode = q.get('mode') === 'in' ? 'in' : 'up', next = q.get('next') || '/home', busy = false;
     var ses = W.auth.session();
     if (ses && !ses.guest) { W.router.go(next, { replace: true }); return; }   // a real account is signed in - nothing to do here
+    // Sign up / Sign In is temporarily removed - go to guest home.
+    W.router.go('/home', { replace: true }); return;
 
     function view() {
       root.innerHTML = '<div class="auth">' +

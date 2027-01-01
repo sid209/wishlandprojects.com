@@ -83,7 +83,7 @@ module.exports = {
     /* ---- service worker: shell entries all exist, cache version current ---- */
     const sw = fs.readFileSync(path.join(ROOT, 'service-worker.js'), 'utf8');
     const ver = sw.match(/CACHE_VERSION = '([^']+)'/);
-    ctx.check('service-worker CACHE_VERSION is wishora-v7-39', !!ver && ver[1] === 'wishora-v7-39', ver && ver[1]);
+    ctx.check('service-worker CACHE_VERSION is wishora-v7-41', !!ver && ver[1] === 'wishora-v7-41', ver && ver[1]);
     const shellBlock = sw.slice(sw.indexOf('const SHELL'), sw.indexOf('];', sw.indexOf('const SHELL')));
     const shell = [...shellBlock.matchAll(/'([^']+)'/g)].map(x => x[1]);
     const shellMissing = shell.filter(s => s !== './' && !exists('./' + s.replace(/^\.\//, '')));

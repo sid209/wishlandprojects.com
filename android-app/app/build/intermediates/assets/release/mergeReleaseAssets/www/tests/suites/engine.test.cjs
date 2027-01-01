@@ -37,7 +37,7 @@ module.exports = {
     ctx.check('pastel scene set, photos+voice gracefully skipped',
       JSON.stringify(b1.scenes) === JSON.stringify(['opening', 'match', 'celebration', 'song', 'scratch', 'board']),
       JSON.stringify(b1.scenes));
-    ctx.check('unknown theme falls back to a theme of the occasion', (B('birthday', 'zzz-nope', DATA_OK).themeId) === 'romantic');
+    ctx.check('unknown theme falls back to a theme of the occasion', (B('birthday', 'zzz-nope', DATA_OK).themeId) === W.catalog.occasions.birthday.themes[0]);
     ctx.check('unknown occasion falls back to birthday', B('no-occ', 'romantic', DATA_OK).occ.short === 'Birthday');
 
     /* ---------- theme-specific scene sets ---------- */
@@ -99,6 +99,10 @@ module.exports = {
     ctx.check('photo label tags stripped', cust.photo.label === 'bLab/b');
     ctx.check('skip list filtered to a-z scene names', JSON.stringify(cust.skip) === JSON.stringify(['photos', 'voice']));
     ctx.check('unknown letterStyle falls back to auto', cust.letterStyle === 'auto');
+    /* New Year and Island New Year are standalone game links, not themes in the catalog */
+    ctx.check('New Year / Island New Year are not catalog themes or scenes',
+      !W.catalog.theme('fireworks') && !W.catalog.theme('island') && !W.catalog.theme('nyfire') &&
+      typeof W.scenes.nyfire === 'undefined' && typeof W.scenes.island === 'undefined');
     const skipBuild = B('birthday', 'pastel', {
       recipient: 'Riya',
       custom: { skip: ['celebration'] }

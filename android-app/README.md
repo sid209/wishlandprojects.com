@@ -1,6 +1,6 @@
 # Wishora Android (WebView wrapper)
 
-Native Android shell around the Wishora web app (v7.8). The entire web app is
+Native Android shell around the Wishora web app (v7.10). The entire web app is
 bundled in `app/src/main/assets/www/` and served inside a WebView through
 `WebViewAssetLoader` at:
 
@@ -24,6 +24,28 @@ cd android-app
 Output: `app/build/outputs/apk/debug/app-debug.apk`
 
 Install on a connected device: `adb install -r app\build\outputs\apk\debug\app-debug.apk`
+
+## Build the release bundle for Google Play
+
+```powershell
+cd android-app
+& "$env:USERPROFILE\.gradle\wrapper\dists\gradle-8.9-bin\90cnw93cvbtalezasaz0blq0a\gradle-8.9\bin\gradle.bat" bundleRelease
+```
+
+Output: `app/build/outputs/bundle/release/app-release.aab` (copy to repo root as
+`Wishora-release.aab` for upload).
+
+### 16 KB memory page size support
+
+Google Play requires apps targeting Android 15+ to support 16 KB memory page
+sizes. This project is compliant:
+
+- AGP 8.7.3 (>= 8.5.1) sets `PAGE_ALIGNMENT_16K` in the bundle config.
+- No native libraries are bundled (pure Java + WebView), so no ELF alignment
+  concerns.
+
+Verify after building with `bundletool dump config --bundle=Wishora-release.aab`
+— look for `"alignment": "PAGE_ALIGNMENT_16K"`.
 
 ## What the wrapper adds
 
@@ -52,4 +74,4 @@ robocopy ..\wishora app\src\main\assets\www /E /MIR
   device and inside this app (same honest limit as the web version).
 - The service worker registers but adds little on top of bundled assets; it is
   harmless (network-first, falls back to cache).
-- `targetSdk 35`, `minSdk 24` (Android 7.0+), version 1.0 (7.8).
+- `targetSdk 36`, `minSdk 24` (Android 7.0+), versionCode 3 (7.10), 16 KB page-size compliant.

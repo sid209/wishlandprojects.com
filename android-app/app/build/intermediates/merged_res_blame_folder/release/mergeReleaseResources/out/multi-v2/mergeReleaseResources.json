@@ -5758,23 +5758,6 @@
             "outputFile": "com.wishora.app-release-18:/values_values.arsc.flat",
             "map": [
                 {
-                    "source": "C:\\Users\\Siddharth Office\\Downloads\\Wishora\\android-app\\app\\src\\main\\res\\values\\colors.xml",
-                    "from": {
-                        "startLines": "4,3,2",
-                        "startColumns": "4,4,4",
-                        "startOffsets": "149,102,55",
-                        "endColumns": "56,46,46",
-                        "endOffsets": "201,144,97"
-                    },
-                    "to": {
-                        "startLines": "21,24,25",
-                        "startColumns": "4,4,4",
-                        "startOffsets": "1505,1694,1741",
-                        "endColumns": "56,46,46",
-                        "endOffsets": "1557,1736,1783"
-                    }
-                },
-                {
                     "source": "C:\\Users\\Siddharth Office\\.gradle\\caches\\8.9\\transforms\\2f8bb2257b1eb34d89c773e723762e01\\transformed\\play-services-ads-lite-23.6.0\\res\\values\\values.xml",
                     "from": {
                         "startLines": "4,14",
@@ -5810,6 +5793,25 @@
                         "endLines": "87,88,134,137,140,142,144,146,148,150,152,154,156,158,160,162,163,164,165,166,167,168,169,173",
                         "endColumns": "59,49,11,11,11,20,27,51,19,86,68,62,17,24,81,48,41,76,37,38,52,67,38,11",
                         "endOffsets": "5645,5695,9735,9993,10278,10421,10582,10798,11006,11238,11466,11733,11908,12095,12318,12507,12549,12626,12664,12703,12756,12824,12863,13103"
+                    }
+                },
+                {
+                    "source": "C:\\Users\\Siddharth Office\\Downloads\\WishoraMove\\android-app\\app\\src\\main\\res\\values\\themes.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "57",
+                        "endLines": "6",
+                        "endColumns": "12",
+                        "endOffsets": "353"
+                    },
+                    "to": {
+                        "startLines": "174",
+                        "startColumns": "4",
+                        "startOffsets": "13108",
+                        "endLines": "178",
+                        "endColumns": "12",
+                        "endOffsets": "13400"
                     }
                 },
                 {
@@ -5868,6 +5870,23 @@
                     }
                 },
                 {
+                    "source": "C:\\Users\\Siddharth Office\\Downloads\\WishoraMove\\android-app\\app\\src\\main\\res\\values\\colors.xml",
+                    "from": {
+                        "startLines": "4,3,2",
+                        "startColumns": "4,4,4",
+                        "startOffsets": "153,105,57",
+                        "endColumns": "56,46,46",
+                        "endOffsets": "205,147,99"
+                    },
+                    "to": {
+                        "startLines": "21,24,25",
+                        "startColumns": "4,4,4",
+                        "startOffsets": "1505,1694,1741",
+                        "endColumns": "56,46,46",
+                        "endOffsets": "1557,1736,1783"
+                    }
+                },
+                {
                     "source": "C:\\Users\\Siddharth Office\\.gradle\\caches\\8.9\\transforms\\401add1ca10b86c24965b0b80d924954\\transformed\\startup-runtime-1.0.0\\res\\values\\values.xml",
                     "from": {
                         "startLines": "2",
@@ -5919,13 +5938,13 @@
                     }
                 },
                 {
-                    "source": "C:\\Users\\Siddharth Office\\Downloads\\Wishora\\android-app\\app\\src\\main\\res\\values\\strings.xml",
+                    "source": "C:\\Users\\Siddharth Office\\Downloads\\WishoraMove\\android-app\\app\\src\\main\\res\\values\\strings.xml",
                     "from": {
                         "startLines": "2",
                         "startColumns": "4",
-                        "startOffsets": "55",
+                        "startOffsets": "57",
                         "endColumns": "44",
-                        "endOffsets": "95"
+                        "endOffsets": "97"
                     },
                     "to": {
                         "startLines": "109",
@@ -5933,25 +5952,6 @@
                         "startOffsets": "6823",
                         "endColumns": "44",
                         "endOffsets": "6863"
-                    }
-                },
-                {
-                    "source": "C:\\Users\\Siddharth Office\\Downloads\\Wishora\\android-app\\app\\src\\main\\res\\values\\themes.xml",
-                    "from": {
-                        "startLines": "2",
-                        "startColumns": "4",
-                        "startOffsets": "55",
-                        "endLines": "6",
-                        "endColumns": "12",
-                        "endOffsets": "347"
-                    },
-                    "to": {
-                        "startLines": "174",
-                        "startColumns": "4",
-                        "startOffsets": "13108",
-                        "endLines": "178",
-                        "endColumns": "12",
-                        "endOffsets": "13400"
                     }
                 },
                 {

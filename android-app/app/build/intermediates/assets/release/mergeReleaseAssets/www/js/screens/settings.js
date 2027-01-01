@@ -17,8 +17,7 @@
       if (isGuest) {
         return '<section class="st-card"><h3>' + ic('user', 20) + ' Account</h3>' +
           '<p class="small muted">You are using Wishora as a guest. Guests can create and share wishes, but they are saved on this device only and cannot be recovered if data is cleared.</p>' +
-          '<div class="st-btns"><button class="btn btn-gold btn-sm" id="acct-up">' + ic('userplus', 18) + ' Create account</button><button class="btn btn-ghost btn-sm" id="acct-in">' + ic('login', 18) + ' Sign in</button></div>' +
-          '</section>';
+                    '</section>';
       }
       return '<section class="st-card"><h3>' + ic('user', 20) + ' Account</h3><div class="st-row"><span>Name</span><b>' + esc(s.name) + '</b></div><div class="st-row"><span>Email</span><b>' + esc(s.email) + '</b></div>' +
         (isGoogle ? '<div class="st-row"><span>Sign-in</span><b>Google (this phone\'s account)</b></div>' : '') +
@@ -66,8 +65,6 @@
         openDeleteAccount();
       };
     } else {
-      var up = W.$('#acct-up', root); if (up) up.onclick = function () { W.router.go('/auth?mode=up'); };
-      var inn = W.$('#acct-in', root); if (inn) inn.onclick = function () { W.router.go('/auth?mode=in'); };
     }
 
     /* -------- bottom sheets: password / delete -------- */

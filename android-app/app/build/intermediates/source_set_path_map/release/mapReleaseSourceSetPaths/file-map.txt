@@ -12,10 +12,10 @@ com.wishora.app-core-ktx-1.8.0-10 C:\Users\Siddharth Office\.gradle\caches\8.9\t
 com.wishora.app-core-1.8.0-11 C:\Users\Siddharth Office\.gradle\caches\8.9\transforms\cec347dd1ccd64fbf29e983aee847d3f\transformed\core-1.8.0\res
 com.wishora.app-ads-adservices-1.0.0-beta05-12 C:\Users\Siddharth Office\.gradle\caches\8.9\transforms\df96adb2bd4df3a7e4ba631df99e8e10\transformed\ads-adservices-1.0.0-beta05\res
 com.wishora.app-annotation-experimental-1.4.1-13 C:\Users\Siddharth Office\.gradle\caches\8.9\transforms\ec2a3d141c180ad55e2138fcc3be2e8c\transformed\annotation-experimental-1.4.1\res
-com.wishora.app-pngs-14 C:\Users\Siddharth Office\Downloads\Wishora\android-app\app\build\generated\res\pngs\release
-com.wishora.app-resValues-15 C:\Users\Siddharth Office\Downloads\Wishora\android-app\app\build\generated\res\resValues\release
-com.wishora.app-packageReleaseResources-16 C:\Users\Siddharth Office\Downloads\Wishora\android-app\app\build\intermediates\incremental\release\packageReleaseResources\merged.dir
-com.wishora.app-packageReleaseResources-17 C:\Users\Siddharth Office\Downloads\Wishora\android-app\app\build\intermediates\incremental\release\packageReleaseResources\stripped.dir
-com.wishora.app-release-18 C:\Users\Siddharth Office\Downloads\Wishora\android-app\app\build\intermediates\merged_res\release\mergeReleaseResources
-com.wishora.app-main-19 C:\Users\Siddharth Office\Downloads\Wishora\android-app\app\src\main\res
-com.wishora.app-release-20 C:\Users\Siddharth Office\Downloads\Wishora\android-app\app\src\release\res
+com.wishora.app-pngs-14 C:\Users\Siddharth Office\Downloads\WishoraMove\android-app\app\build\generated\res\pngs\release
+com.wishora.app-resValues-15 C:\Users\Siddharth Office\Downloads\WishoraMove\android-app\app\build\generated\res\resValues\release
+com.wishora.app-packageReleaseResources-16 C:\Users\Siddharth Office\Downloads\WishoraMove\android-app\app\build\intermediates\incremental\release\packageReleaseResources\merged.dir
+com.wishora.app-packageReleaseResources-17 C:\Users\Siddharth Office\Downloads\WishoraMove\android-app\app\build\intermediates\incremental\release\packageReleaseResources\stripped.dir
+com.wishora.app-release-18 C:\Users\Siddharth Office\Downloads\WishoraMove\android-app\app\build\intermediates\merged_res\release\mergeReleaseResources
+com.wishora.app-main-19 C:\Users\Siddharth Office\Downloads\WishoraMove\android-app\app\src\main\res
+com.wishora.app-release-20 C:\Users\Siddharth Office\Downloads\WishoraMove\android-app\app\src\release\res

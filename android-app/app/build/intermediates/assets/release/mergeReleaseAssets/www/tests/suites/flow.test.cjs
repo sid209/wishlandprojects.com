@@ -84,8 +84,15 @@ module.exports = {
 
     /* ---------- 7) share ---------- */
     const link = W.share.link(wish.id);
-    const wantBase = W.cloud && W.cloud.enabled() ? W.cloud.base() : 'https://wishora.test/index.html';
-    ctx.check('share link is #/w/<id> on the public base', link === wantBase + '/#/w/' + wish.id, link);
+    const wantBase = (W.cloudConfig && W.cloudConfig.site) || (W.cloud && W.cloud.enabled() ? W.cloud.base() : 'https://wishora.test/index.html');
+    ctx.check('share link is #/w/<id> on the public app site (not the API host)', link === wantBase.replace(/\/+$/, '') + '/#/w/' + wish.id, link);
+    ctx.check('the public app site is the Wishora app URL (not wishora-app.pages.dev)',
+      /^https:\/\/wishlandprojects\.com\/wishora\/$/.test((W.cloudConfig && W.cloudConfig.site) || ''), (W.cloudConfig || {}).site);
+    /* cloud test: an explicit site wins over the API base */
+    const savedCfg = W.cloudConfig;
+    W.cloudConfig = { enabled: true, base: 'https://api.example/', site: 'https://app.example/play/' };
+    ctx.check('share link uses cloudConfig.site when set', W.share.link('abc') === 'https://app.example/play/#/w/abc', W.share.link('abc'));
+    W.cloudConfig = savedCfg;
     ctx.check('whatsapp target carries the link', W.share.whatsapp('A wish', link).startsWith('https://wa.me/?text='));
     const targets = W.share.targets('A wish', link);
     ctx.check('all share targets present and encoded', ['WhatsApp', 'Telegram', 'SMS', 'Email'].every(n => targets.some(t => t.name === n && t.href.includes(wish.id))));
