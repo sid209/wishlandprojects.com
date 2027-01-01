@@ -1,10 +1,16 @@
 /* ===== geo.js - anonymous, coarse visit analytics (no GPS, no IP, no personal data) =====
    When online, sends a random install id to /api/geo/track. The backend derives only
    approximate city/country (rounded) from the connection and stores it in KV.
-   Visitors who send Do Not Track are not counted. */
+   Visitors who send Do Not Track are not counted.
+   To stay well inside the Cloudflare KV free tier (1,000 writes/day) a device reports
+   at most once every 24 hours; shared-card opens are counted locally and ride along
+   with that daily report instead of making their own write. */
 (function () {
   'use strict';
   var W = window.W = window.W || {};
+  var DAY = 24 * 60 * 60 * 1000;
+  var AT_KEY = 'wishora.geo.at';       // timestamp of the last successful daily report
+  var CARDS_KEY = 'wishora.geo.cards'; // shared-card opens waiting to be reported
 
   function newId() {
     try {
@@ -30,37 +36,50 @@
     catch (e) { return false; }
   }
 
+  function num(k) {
+    try { return Number(localStorage.getItem(k)) || 0; } catch (e) { return 0; }
+  }
+  function setNum(k, v) {
+    try { localStorage.setItem(k, String(v)); } catch (e) { }
+  }
+  function pendingCards() { return Math.max(0, Math.min(999, Math.floor(num(CARDS_KEY)))); }
+
   W.geo = {
     id: visitorId,
-    /* Record one visit for this browser/app install. Safe to call on every boot:
-       resolves false when offline/disabled/opted out and never throws. */
-    track: function () {
+    /* Record this device for today. Sends at most one request per 24 hours, so
+       calling it on every boot is safe and cheap. opts.force skips the daily cap.
+       Resolves false when throttled/offline/disabled/opted out and never throws. */
+    track: function (opts) {
       try {
         if (!W.cloud || !W.cloud.enabled || !W.cloud.enabled()) return Promise.resolve(false);
         if (optedOut()) return Promise.resolve(false);
         var v = visitorId();
         if (!v) return Promise.resolve(false);
+        var force = !!(opts && opts.force);
+        if (!force && Date.now() - num(AT_KEY) < DAY) return Promise.resolve(false);
+        var cards = pendingCards();
         return fetch(W.cloud.base() + '/api/geo/track', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ vid: v, ver: W.VERSION || '' })
-        }).then(function (r) { return !!(r && r.ok); }).catch(function () { return false; });
+          body: JSON.stringify({ vid: v, ver: W.VERSION || '', cards: cards })
+        }).then(function (r) {
+          if (!(r && r.ok)) return false;
+          setNum(AT_KEY, Date.now());
+          if (cards) setNum(CARDS_KEY, Math.max(0, num(CARDS_KEY) - cards));
+          return true;
+        }).catch(function () { return false; });
       } catch (e) { return Promise.resolve(false); }
     },
 
-    /* Record one "shared card open" for this browser/app install (a /w/<id> link
-       was opened on this device). Safe to call on every open of such a link. */
+    /* Count one "shared card open" on this device. The count is stored locally and
+       sent with the next daily track() call (no separate KV read/write per open). */
     trackCard: function () {
       try {
         if (!W.cloud || !W.cloud.enabled || !W.cloud.enabled()) return Promise.resolve(false);
         if (optedOut()) return Promise.resolve(false);
-        var v = visitorId();
-        if (!v) return Promise.resolve(false);
-        return fetch(W.cloud.base() + '/api/geo/card', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ vid: v })
-        }).then(function (r) { return !!(r && r.ok); }).catch(function () { return false; });
+        if (!visitorId()) return Promise.resolve(false);
+        setNum(CARDS_KEY, Math.min(999, pendingCards() + 1));
+        return W.geo.track();
       } catch (e) { return Promise.resolve(false); }
     }
   };

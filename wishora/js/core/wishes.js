@@ -18,8 +18,10 @@
       wish.updatedAt = now;
       if (i >= 0) list[i] = wish; else { wish.createdAt = now; list.push(wish); }
       var r = write(list);
-      /* Share it online too (non-blocking). The local copy stays the source of truth. */
-      if (r.ok && W.cloud && W.cloud.enabled()) {
+      /* Share it online too (non-blocking). The local copy stays the source of truth.
+         Wishes received from someone else's link are never re-uploaded: that would
+         waste a KV write and could put media back after the first-open claim. */
+      if (r.ok && W.cloud && W.cloud.enabled() && !wish.received) {
         W.cloud.publish(wish).then(function (res) {
           if (res.ok) W.wishes.markCloud(wish.id);
           else if (W.toast) W.toast('Saved on this device - sharing online failed (offline?).', 'bad');
@@ -39,6 +41,7 @@
     syncAll: function () {
       if (!W.cloud || !W.cloud.enabled()) return;
       all().forEach(function (w) {
+        if (w.received) return;   // received wishes belong to the sender, not this device
         if (w.cloudAt && w.cloudAt >= (w.updatedAt || 0)) return;
         W.cloud.publish(w).then(function (r) { if (r.ok) W.wishes.markCloud(w.id); });
       });

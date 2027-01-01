@@ -37,7 +37,7 @@
     ['Candy', { bg1: '#ff9ccf', bg2: '#ffe3a3', accent: '#e2338f', paper: '#fff7fb', ink: '#5a1740', glow: '#ffd1ea', btn: '#e2338f' }]
   ];
   var PAL_FIELDS = [['bg1', 'Background (top)'], ['bg2', 'Background (bottom)'], ['accent', 'Accent / highlights'], ['paper', 'Card / letter paper'], ['ink', 'Text on card'], ['glow', 'Floating hearts glow'], ['btn', 'Button']];
-  var SCENE_NAMES = { royalgallery: 'Royal portrait hall', xmas: 'Christmas game', opening: 'Opening gift', countdown: 'Curtain countdown', celebration: 'Celebration', reveal: 'Surprise question', gifts: 'Choose a gift', song: 'Song / video', photos: 'Photos', flipbook: 'Photo book', polaroids: 'Photo board', scrapboard: 'Scrapbook table', scratch: 'Scratch card', balloons: 'Balloon pop', lovemeter: 'Love meter', vault: 'Golden vault', match: 'Match game', photopuzzle: 'Photo puzzle', photostack: 'Photo stack', garden: 'Garden', scroll: 'Royal scroll', holdheart: 'Hold the heart', fogphoto: 'Misty photos', ribbon: 'Gift ribbon', gallery: 'Frame gallery', seal: 'Sealed letter', balloons: 'Balloon pop', lovemeter: 'Love meter', vault: 'Golden vault', match: 'Match game', photopuzzle: 'Photo puzzle', photostack: 'Photo stack', garden: 'Garden', scroll: 'Royal scroll', holdheart: 'Hold the heart', fogphoto: 'Misty photos', ribbon: 'Gift ribbon', gallery: 'Frame gallery', seal: 'Sealed letter', chat: 'Chat messages', voice: 'Voice message', letter: 'Letter', board: 'Final page (always on)', kawaii: 'Kawaii Walk game' };
+  var SCENE_NAMES = { royalgallery: 'Royal portrait hall', xmas: 'Christmas game', opening: 'Opening gift', countdown: 'Curtain countdown', celebration: 'Celebration', reveal: 'Surprise question', gifts: 'Choose a gift', song: 'Song / video', photos: 'Photos', flipbook: 'Photo book', polaroids: 'Photo board', scrapboard: 'Scrapbook table', scratch: 'Scratch card', balloons: 'Balloon pop', lovemeter: 'Love meter', vault: 'Golden vault', match: 'Match game', photopuzzle: 'Photo puzzle', photostack: 'Photo stack', garden: 'Garden', scroll: 'Royal scroll', holdheart: 'Hold the heart', fogphoto: 'Misty photos', ribbon: 'Gift ribbon', gallery: 'Frame gallery', seal: 'Sealed letter', chat: 'Chat messages', voice: 'Voice message', letter: 'Letter', board: 'Final page (always on)', kawaii: 'Kawaii Walk game' };
 
   function openEdit(draft, onDone, startTab, sceneType) {
     var C = W.catalog, K = W.kawaii, th = C.theme(draft.themeId), tpl = C.templateFor(draft.occasionId, draft.themeId);
@@ -240,7 +240,7 @@
     var C = W.catalog, tid = C.theme(p.id) ? p.id : null;
     if (!tid) { W.router.go('/home', { replace: true }); return; }
     var occId = q && q.get('occ') && C.occasion(q.get('occ')) ? q.get('occ') : 'birthday', cleanup = [], order = C.themeOrder;
-    root.innerHTML = '<div class="gal">' + W.ui.header('sub') + '<div class="title-pill"><span class="tp-ic">' + ic('eye', 26) + '</span><div><h1>Theme preview</h1></div></div><p class="subline">Preview only - to create a wish, choose a template on Home.</p><div id="g-body"></div></div>';
+    root.innerHTML = '<div class="gal">' + W.ui.header('sub') + '<div class="title-pill"><span class="tp-ic">' + ic('eye', 26) + '</span><div><h1>Theme preview</h1></div></div><p class="subline">Preview only - tap <b>Use this theme</b> to create a wish with it.</p><div id="g-body"></div></div>';
     W.ui.bindHeader(root, { backTo: '/home' });
     var body = W.$('#g-body', root);
     function draw() {
@@ -252,13 +252,13 @@
         '<button class="arrow r" data-a="1" aria-label="Next theme">' + ic('arrow', 22) + '</button></div>' +
         '<div class="sec-title"><span>All Themes</span></div>' + tileGrid(order, tid, C) + infoCard(th, tid) +
         '<div class="act-row"><button class="btn btn-gold" id="pv">' + ic('play', 20) + ' Play Sample</button><button class="btn btn-ghost" id="use">' + ic('gift', 20) + ' Use this theme</button></div>' +
-        '<p class="center tiny" style="margin-top:8px">Sample data is shown. Wishes are made from <b>Home &rarr; Templates</b>.</p>';
+        '<p class="center tiny" style="margin-top:8px">Sample data is shown. Tap Use this theme to make your own wish.</p>';
       W.$$('[data-a]', body).forEach(function (b) { b.onclick = function () { tid = order[(i + +b.dataset.a + order.length) % order.length]; draw(); }; });
       W.$$('[data-th]', body).forEach(function (b) { b.onclick = function () { tid = b.dataset.th; draw(); }; });
       W.$$('[data-oc]', body).forEach(function (b) { b.onclick = function () { occId = b.dataset.oc; draw(); }; });
       var play = function () { W.router.go('/demo/' + occId + '-' + tid); };
       W.$('[data-prev]', body).onclick = play; W.$('#pv', body).onclick = play;
-      W.$('#use', body).onclick = function () { W.router.go('/home?tab=templates&theme=' + tid); };
+      W.$('#use', body).onclick = function () { W.router.go('/create?theme=' + encodeURIComponent(tid)); };
       var kp = W.$('[data-kwp]', body); if (kp) kp.appendChild(W.kawaii.portrait('puppy', 96));
       if (W.hero3d) { try { cleanup.push(W.hero3d.cards(body)); } catch (e) { console.warn(e); } }
       if (W.tilt) W.$$('.tilt', body).forEach(function (n) { cleanup.push(W.tilt(n)); });

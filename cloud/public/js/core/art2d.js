@@ -314,7 +314,30 @@
       '<g transform="rotate(8 66 54)"><rect x="40" y="18" width="54" height="66" rx="3" fill="#fff" stroke="#e8dfd4" stroke-width="1"/><rect x="45" y="23" width="44" height="44" fill="#ffc4d8"/>' + miniHeart(67, 46, .42, '#ff5a86') + '<path d="M50 76h28" stroke="#d6c8b8" stroke-width="2" stroke-linecap="round"/></g>' +
       tape(30, 16, -12, '#ffd36e') + tape(70, 20, 10, '#ff9fc4') + '<path transform="translate(86 80)" d="M0-8l2.4 5.2 5.6.6-4.2 3.8 1.2 5.6L0 4l-5 3.2 1.2-5.6-4.2-3.8 5.6-.6z" fill="#ffd23f" stroke="#c98a0c" stroke-width=".8"/>', '');
   }
-  var ICONS = { romantic: iconHeart, luxury: iconCrown, pastel: function () { return cake(3); }, cinematic: iconClapper, royal: function () { return A.ringsRose(); }, floral: function () { return A.bouquetArt(); }, interactive: iconBalloons, emotional: iconLetter, scrapbook: iconPolaroids, kawaii: function () { return bear(''); }, christmas: function () { return imgArt('assets/christmas/santa-presenting.webp', 'img-art'); } };
+  function iconIsland() {
+    var sky = gid(), sea = gid(), sand = gid(), moon = gid(), leafs = gid(), g2 = gid(), g3 = gid();
+    var defs = LG(sky, [[0, '#0b1138'], [.55, '#27358f'], [1, '#7a4fa0']]) + LG(sea, [[0, '#203a9a'], [1, '#060b2e']], 0, 0, 0, 1) + RG(sand, [[0, '#ffe6b0'], [1, '#d9a35a']], .4, .3, .9) +
+      RG(moon, [[0, '#fff6c9'], [1, '#ffd36e']], .4, .4, .8) + LG(leafs, [[0, '#2f9e5a'], [1, '#0f5a3a']]) + RG(g2, [[0, '#ffd36e', .9], [1, '#ffd36e', 0]]) + LG(g3, [[0, '#ffb347'], [1, '#ff6a3d']], 0, 0, 1, 0);
+    var stars = [[16, 14], [36, 24], [88, 12], [104, 26], [70, 20], [24, 40], [110, 44], [50, 10]].map(function (p, i) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (0.6 + (i % 3) * 0.4) + '" fill="#fff6c9"/>'; }).join('');
+    var b = '<rect width="120" height="120" rx="12" fill="url(#' + sky + ')"/>' + stars +
+      '<circle cx="94" cy="26" r="16" fill="url(#' + g2 + ')"/><circle cx="94" cy="26" r="9" fill="url(#' + moon + ')"/>' +
+      '<rect y="66" width="120" height="54" fill="url(#' + sea + ')"/>' +
+      '<path d="M0 72q15-4 30 0t30 0 30 0 30 0v6q-15 4-30 0t-30 0-30 0-30 0z" fill="#7fd6ff" opacity=".22"/>' +
+      '<ellipse cx="56" cy="96" rx="42" ry="9" fill="#000" opacity=".18"/>' +
+      '<path d="M22 96q18-24 48-22 22 2 32 22z" fill="url(#' + sand + ')" stroke="#b98a45" stroke-width="1"/>' +
+      '<path d="M22 96h80" stroke="#7cc7ff" stroke-width="1.6" opacity=".6" stroke-linecap="round"/>' +
+      /* palm */
+      '<path d="M58 76q2-20 8-34" stroke="#6a4a22" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M58 76q2-20 8-34" stroke="#9a723a" stroke-width="1.4" fill="none" stroke-dasharray="2 3" stroke-linecap="round"/>' +
+      '<g fill="url(#' + leafs + ')" stroke="#0c4a2f" stroke-width=".8">' +
+      '<path d="M66 42q-18-8-26 6 14 4 26-2z"/><path d="M66 42q-8-20-28-18 6 12 24 20z"/><path d="M66 42q14-16 30-8-10 8-28 10z"/><path d="M66 42q20 2 24 18-14-2-26-12z"/><path d="M66 42q-2 12-14 22 0-12 10-22z"/></g>' +
+      '<circle cx="60" cy="70" r="3" fill="#7a4a1a"/><circle cx="66" cy="72" r="3" fill="#7a4a1a"/>' +
+      /* lantern + fireworks */
+      '<path d="M86 66l4-14 4 14-4 5z" fill="url(#' + g3 + ')" opacity=".95"/>' +
+      spark(104, 56, 1.2, '#ffe08a') + spark(14, 58, 1, '#ff9fc4') + spark(40, 52, .8, '#fff');
+    return svg('0 0 120 120', b, defs, 'card-art');
+  }
+  function iconNYTile() { var o = fireInner(true); return svg('0 0 120 120', o.b, o.d, 'card-art'); }
+  var ICONS = { fireworks: iconNYTile, island: iconIsland, romantic: iconHeart, luxury: iconCrown, pastel: function () { return cake(3); }, cinematic: iconClapper, royal: function () { return A.ringsRose(); }, floral: function () { return A.bouquetArt(); }, interactive: iconBalloons, emotional: iconLetter, scrapbook: iconPolaroids, kawaii: function () { return bear(''); }, christmas: function () { return imgArt('assets/christmas/santa-presenting.webp', 'img-art'); } };
   function themeIcon(k) { var f = ICONS[k]; return f ? f() : iconHeart(); }
 
   /* ================= featured template icons ================= */

@@ -23,15 +23,15 @@
     var rec = C.recommended(nid); draft.occasionId = nid; draft.themeId = rec[0]; draft.step = 1;
     if (C.theme(draft.themeId)) d.music = C.theme(draft.themeId).music || d.music;
   }
-  function picker(root, keep) {
+  function picker(root, keep, theme) {
     var C = W.catalog;
     root.innerHTML = '<div class="create picker">' + W.ui.header('create') + '<div class="pick"><h1 class="script gold-text">What are we celebrating?</h1><p class="muted center">Tap one. Your festival is not here? Choose <b>My Own Wish</b>.</p><div class="pick-grid">' +
       C.occasionOrder.map(function (id) { var o = C.occasions[id]; return '<button class="pick-card' + (o.isCustom ? ' pick-custom' : '') + '" data-o="' + id + '"><div>' + W.art.byKey(o.cardArt || o.art) + '</div><b>' + esc(o.name) + '</b></button>'; }).join('') + '</div></div></div>';
     W.ui.bindHeader(root, { backTo: '/home' });
     W.$$('[data-o]', root).forEach(function (b) { b.onclick = function () {
-      var id = b.dataset.o, cur = W.wishes.draft.get();
-      if (keep && cur && C.occasion(cur.occasionId)) { applyOccasion(cur, id); persist(cur); }
-      else { var nb = W.wishes.draft.blank(id, C.recommended(id)[0]); nb.data.sender = defaultSender(); nb.quick = true; persist(nb); }
+      var id = b.dataset.o, cur = W.wishes.draft.get(), th = (theme && C.theme(theme)) ? theme : '';
+      if (keep && cur && C.occasion(cur.occasionId)) { applyOccasion(cur, id); if (th) cur.themeId = th; persist(cur); }
+      else { var nb = W.wishes.draft.blank(id, th || C.recommended(id)[0]); nb.data.sender = defaultSender(); nb.quick = true; persist(nb); }
       W.router.go('/create', { replace: true });
     }; });
   }
@@ -150,7 +150,8 @@
       W.router.go('/create', { replace: true }); return;
     }
     draft = W.wishes.draft.get();
-    if (!draft || !C.occasion(draft.occasionId) || (query && query.get('pick') === '1')) { picker(root, !!(draft && C.occasion(draft.occasionId))); return; }
+    if (qTh && C.theme(qTh) && draft && !draft.editId) { draft.themeId = qTh; if (C.theme(qTh).music) draft.data.music = C.theme(qTh).music; W.wishes.draft.set(draft); }
+    if (!draft || !C.occasion(draft.occasionId) || (query && query.get('pick') === '1')) { picker(root, !!(draft && C.occasion(draft.occasionId)), qTh && C.theme(qTh) ? qTh : ''); return; }
     var o = C.occasion(draft.occasionId), d = draft.data, previewAudio = false, pinRaw = '', sugPage = 0, isCustom = !!o.isCustom;
     if (!C.theme(draft.themeId)) draft.themeId = C.recommended(draft.occasionId)[0];
     d.lang = 'en'; draft.quick = true; draft.step = 1;
