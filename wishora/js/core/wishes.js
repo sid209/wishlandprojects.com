@@ -1,8 +1,11 @@
-/* ===== wishes.js - wishes + draft persistence (SIMULATED local storage; backend pending) ===== */
+/* ===== wishes.js - wishes + draft persistence (SIMULATED local storage; backend pending)
+   A device may create at most 3 new wishes (cards) per day. ===== */
 (function () {
   'use strict';
   var W = window.W = window.W || {};
   var KEY = 'wishes', DRAFT = 'draft';
+  var MAX_NEW_PER_DAY = 3;
+  var DAY_MS = 24 * 60 * 60 * 1000;
 
   /* the Elegant theme was removed: old wishes and drafts that used it now use Luxury */
   function fix(w) { if (w && w.themeId === 'elegant') w.themeId = 'luxury'; return w; }
@@ -15,6 +18,12 @@
     /** returns {ok, wish?, error?} */
     save: function (wish) {
       var list = all(), now = Date.now(), i = list.findIndex(function (w) { return w.id === wish.id; });
+      /* Daily creation limit: at most MAX_NEW_PER_DAY new wishes per day. */
+      if (i < 0) {
+        var dayAgo = now - DAY_MS;
+        var recent = list.filter(function (w) { return w.createdAt && w.createdAt >= dayAgo; }).length;
+        if (recent >= MAX_NEW_PER_DAY) return { ok: false, error: 'daily limit' };
+      }
       wish.updatedAt = now;
       if (i >= 0) list[i] = wish; else { wish.createdAt = now; list.push(wish); }
       var r = write(list);

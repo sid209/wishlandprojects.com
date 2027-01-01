@@ -74,6 +74,12 @@ module.exports = {
     ctx.check('received wishes are not republished to the cloud', calls.length === 0, calls.length);
     ctx.check('received wish is still stored locally', !!W.wishes.get(received.id));
 
+    /* daily creation limit: at most 3 new wishes per day */
+    const fourth = { id: 'fourth12345678901', occasionId: 'birthday', themeId: 'pastel', data: { recipient: 'D', photos: [], voice: null, song: null, pinRec: null }, status: 'active' };
+    const r4 = W.wishes.save(fourth);
+    ctx.check('a 4th new wish in a day is rejected', r4.ok === false && r4.error === 'daily limit', JSON.stringify(r4));
+    ctx.check('rejected wish is not stored', !!W.wishes.get(fourth.id) === false);
+
     /* anonymous visit tracking: one random id per install, coarse geo only */
     W.cloudConfig = { enabled: true, base: 'https://wishora.example/' };
     mode = 'ok'; calls.length = 0;
