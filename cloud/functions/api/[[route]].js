@@ -44,10 +44,15 @@ function cacheRequest(request, path) {
   var origin = new URL(request.url).origin;
   return new Request(origin + path, { method: 'GET' });
 }
+/* The wish cache key is the real /api/wish/<id> URL (no query string), so the Cache
+   API entry and any CDN entry for that URL are the same object and one delete purges both. */
+function wishCacheRequest(request, id) {
+  return cacheRequest(request, '/api/wish/' + id);
+}
 async function purgeWishCache(request, id) {
   var cache = edgeCache();
   if (!cache) return;
-  try { await cache.delete(cacheRequest(request, '/__cache/wish/' + id)); } catch (e) { }
+  try { await cache.delete(wishCacheRequest(request, id)); } catch (e) { }
 }
 
 function clean(v, max) {
@@ -173,7 +178,7 @@ async function geoRoutes(request, env, kv, action, id) {
       if (u.searchParams.get('key') !== env.GEO_KEY) return json({ error: 'forbidden' }, 403);
     }
     var cache = edgeCache();
-    var ck = cache ? cacheRequest(request, '/__cache/geo/report') : null;
+    var ck = cache ? cacheRequest(request, '/__cache/geo/report/v2') : null;
     if (cache) { try { var hit = await cache.match(ck); if (hit) return hit; } catch (e) { } }
     /* One list() call (paginated) returns every record from key metadata. Older
        records written before metadata existed have none, so fall back to a get()
@@ -188,12 +193,27 @@ async function geoRoutes(request, env, kv, action, id) {
       });
       cursor = page.list_complete ? null : page.cursor;
     } while (cursor && ++guard < 20 && (users.length + legacy.length) < 10000);
-    for (var i = 0; i < legacy.length && i < 300; i++) {
-      try {
-        var r = await kv.get(legacy[i]);
-        if (r) { var o2 = JSON.parse(r); if (o2 && o2.label) users.push(o2); }
-      } catch (e) { }
+    /* Legacy records (no metadata yet): read them in parallel batches and write the
+       metadata back for a bounded number per rebuild (MIGRATE_PER_REBUILD), so the
+       one-time migration spreads over a few cache misses instead of spending writes
+       in one burst. After that a rebuild is one list() call and zero gets. */
+    var MIGRATE_PER_REBUILD = 40, BATCH = 40, backfills = [];
+    for (var start = 0; start < legacy.length && start < 400; start += BATCH) {
+      var batch = legacy.slice(start, start + BATCH);
+      var vals = await Promise.all(batch.map(function (k) {
+        return Promise.resolve(kv.get(k)).catch(function () { return null; });
+      }));
+      for (var j = 0; j < batch.length; j++) {
+        var r = vals[j];
+        if (!r) continue;
+        var o2 = null;
+        try { o2 = JSON.parse(r); } catch (e) { }
+        if (!o2 || !o2.label) continue;
+        users.push(o2);
+        if (start + j < MIGRATE_PER_REBUILD) backfills.push(putVisitor(kv, batch[j], o2).catch(function () { }));
+      }
     }
+    if (backfills.length) await Promise.all(backfills);
     users.sort(function (a, b) { return (b.lastSeen || 0) - (a.lastSeen || 0); });
     var res = json({ ok: true, generatedAt: Date.now(), total: users.length, users: users }, 200, REPORT_MAX_AGE);
     if (cache) { try { await cache.put(ck, res.clone()); } catch (e) { } }
@@ -250,7 +270,7 @@ export async function onRequest(context) {
   /* read (edge-cached: repeat opens of a shared link don't touch KV) */
   if (!action && request.method === 'GET') {
     var cache = edgeCache();
-    var ck = cache ? cacheRequest(request, '/__cache/wish/' + id) : null;
+    var ck = cache ? wishCacheRequest(request, id) : null;
     if (cache) { try { var hit = await cache.match(ck); if (hit) return hit; } catch (e) { } }
     const raw = await kv.get('wish:' + id);
     if (!raw) return json({ error: 'not found' }, 404);
