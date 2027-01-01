@@ -82,19 +82,22 @@ module.exports = {
     ctx.check('geo track posts the anonymous install id', gt1 === true && calls.length === 1 && calls[0].url === 'https://wishora.example/api/geo/track' && calls[0].method === 'POST' && /^[A-Za-z0-9_-]{16,64}$/.test(calls[0].body.vid) && calls[0].body.ver === W.VERSION, JSON.stringify(calls[0]));
     const firstVid = calls[0].body.vid;
     const gt2 = await W.geo.track();
-    ctx.check('geo track is throttled to once per day per device', gt2 === false && calls.length === 1);
-
-    /* a simulated next-day visit reuses the same install id */
+    ctx.check('geo track is throttled per device (72h window)', gt2 === false && calls.length === 1);
     sandbox.localStorage.setItem('wishora.geo.at', String(Date.now() - 25 * 60 * 60 * 1000));
-    const gtDay2 = await W.geo.track();
-    ctx.check('geo track reuses the same install id after 24h', gtDay2 === true && calls.length === 2 && calls[1].body.vid === firstVid);
+    const gt25 = await W.geo.track();
+    ctx.check('geo track is still throttled after 25h', gt25 === false && calls.length === 1);
 
-    /* shared-card opens are counted locally and ride along with the daily track */
+    /* a visit after 72h reuses the same install id */
+    sandbox.localStorage.setItem('wishora.geo.at', String(Date.now() - 73 * 60 * 60 * 1000));
+    const gtDay3 = await W.geo.track();
+    ctx.check('geo track reuses the same install id after 72h', gtDay3 === true && calls.length === 2 && calls[1].body.vid === firstVid);
+
+    /* shared-card opens are counted locally and ride along with the 3-day track */
     const tc1 = await W.geo.trackCard();
     ctx.check('card opens are counted locally, not sent immediately', tc1 === false && calls.length === 2 && Number(sandbox.localStorage.getItem('wishora.geo.cards')) === 1);
-    sandbox.localStorage.setItem('wishora.geo.at', String(Date.now() - 25 * 60 * 60 * 1000));
-    const gtDay3 = await W.geo.track();
-    ctx.check('pending card count rides along with the daily track', gtDay3 === true && calls.length === 3 && calls[2].url === 'https://wishora.example/api/geo/track' && calls[2].body.cards === 1 && calls[2].body.vid === firstVid, JSON.stringify(calls[2]));
+    sandbox.localStorage.setItem('wishora.geo.at', String(Date.now() - 73 * 60 * 60 * 1000));
+    const gtDay6 = await W.geo.track();
+    ctx.check('pending card count rides along with the next track', gtDay6 === true && calls.length === 3 && calls[2].url === 'https://wishora.example/api/geo/track' && calls[2].body.cards === 1 && calls[2].body.vid === firstVid, JSON.stringify(calls[2]));
     ctx.check('pending card count is cleared after reporting', Number(sandbox.localStorage.getItem('wishora.geo.cards')) === 0);
 
     W.cloudConfig = { enabled: false };

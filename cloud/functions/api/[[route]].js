@@ -7,7 +7,7 @@
      POST /api/geo/track        body {vid, ver, cards?} -> anonymous daily visit + approximate
                                   area (from the edge request, rounded; no IP is stored)
      POST /api/geo/card         body {vid} -> legacy per-card counter (new clients batch card
-                                  opens into the daily track call)
+                                  opens into the 3-day track call)
      GET  /api/geo/report       -> anonymised visitor list for the public dashboard
      POST /api/crash            -> client crash report
    Wishes are addressed by the app's unguessable 128-bit ids (capability links).
@@ -20,7 +20,10 @@
      allows only 1 write/second to the same key).
    - GET /api/wish/<id> is NOT cached (Cache-Control: no-store): one KV read per open,
      and claim/overwrite are visible immediately in every location.
-   - Clients report analytics at most once per device per day (batched card counts). */
+   - Clients report analytics at most once per device every 3 days (batched card counts).
+     The server also skips rewriting a visitor record that was written within the last
+     20 hours, so older installed clients (which call track/card on every open) still
+     cost at most about one write per device per day. */
 const CORS_BASE = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
@@ -30,6 +33,7 @@ const ID = /^[A-Za-z0-9_-]{10,40}$/;
 const VID = /^[A-Za-z0-9_-]{8,64}$/;
 const MAX_BYTES = 24 * 1024 * 1024;   // KV value limit is 25 MB
 const REPORT_MAX_AGE = 300;           // cache: report recomputed at most every 5 min
+const GEO_MIN_WRITE_GAP = 20 * 60 * 60 * 1000; // skip rewriting a visitor record younger than 20h
 
 function json(obj, status, maxAge) {
   var headers = Object.assign({ 'Content-Type': 'application/json; charset=utf-8' }, CORS_BASE);
@@ -135,7 +139,11 @@ async function geoRoutes(request, env, kv, action, id) {
     var cards = Math.max(0, Math.min(999, parseInt(body && body.cards, 10) || 0));
     var key = 'geo:u:' + vid, old = null;
     try { var raw = await kv.get(key); if (raw) old = JSON.parse(raw); } catch (e) { }
-    var g = geoFrom(request), now = Date.now();
+    var now = Date.now();
+    /* Write guard for older clients that call track on every open: the record is
+       already fresh, so acknowledge without spending a KV write. */
+    if (old && old.lastSeen && now - old.lastSeen < GEO_MIN_WRITE_GAP) return json({ ok: true });
+    var g = geoFrom(request);
     var rec = {
       v: 1,
       label: 'U-' + vid.slice(0, 6).toUpperCase(),
@@ -157,6 +165,8 @@ async function geoRoutes(request, env, kv, action, id) {
     if (!VID.test(vid2)) return json({ error: 'bad id' }, 400);
     var key2 = 'geo:u:' + vid2, old2 = null;
     try { var raw2 = await kv.get(key2); if (raw2) old2 = JSON.parse(raw2); } catch (e) { }
+    /* Same write guard as track: old clients hit this route on every card open. */
+    if (old2 && old2.lastSeen && Date.now() - old2.lastSeen < GEO_MIN_WRITE_GAP) return json({ ok: true, cards: old2.cards || 0 });
     var rec2 = old2 || { v: 1, label: 'U-' + vid2.slice(0, 6).toUpperCase(), firstSeen: Date.now(), lastSeen: Date.now(), hits: 0, cards: 0 };
     rec2.cards = ((rec2.cards || 0) + 1);
     rec2.lastSeen = Date.now();
