@@ -21,9 +21,10 @@ Public address: **https://wishora-app.pages.dev**
 
 The free plan starts returning 429 for KV operations once a daily limit is reached. The API is written to stay well under it:
 
-- **Report**: every visitor record is stored as KV key metadata on `geo:u:<vid>`, so `GET /api/geo/report` is a single `list()` call (metadata comes back with the keys) instead of a list plus one `get()` per visitor, and no shared key gets rewritten (KV allows 1 write/second per key). Records written before metadata existed are read in parallel batches and get their metadata backfilled (at most 40 writes per rebuild, a one-time migration), after which they cost nothing either. The response is cached at the edge for 5 minutes (`REPORT_MAX_AGE`), so the dashboard's 60-second polling normally costs zero KV operations.
+- **Report**: every visitor record is stored as KV key metadata on `geo:u:<vid>`, so `GET /api/geo/report` is a single `list()` call (metadata comes back with the keys) instead of a list plus one `get()` per visitor, and no shared key gets rewritten (KV allows 1 write/second per key). Records written before metadata existed are read in batches (read-only - never rewritten), so a rebuild spends **zero writes**. The response is cached at the edge for 5 minutes (`REPORT_MAX_AGE`), so the dashboard's 60-second polling normally costs zero KV operations.
 - **Wishes**: `GET /api/wish/<id>` is a direct KV read with `Cache-Control: no-store` (one read per link open, well inside the 100,000/day read limit). It is deliberately not cached anywhere, so a `claim` or an edit by the sender is visible immediately in every location.
-- **Writes**: a device writes its `geo:u:<vid>` key once every 3 days instead of on every app open, and the server additionally skips rewriting a record written within the last 20 hours, so older installed clients still cost at most about one write per device per day; wishes received from a shared link are never re-uploaded (they live on the device only); identical crash reports within 10 minutes are not rewritten. With the ~365 devices seen so far that is roughly 120 analytics writes per day (worst case ~1.2 per device per day if every device only ran an old client), far below the 1,000/day limit.
+- **Writes**: a device writes its `geo:u:<vid>` key once every 3 days instead of on every app open, and the server additionally skips rewriting a record written within the last 60 hours, so older installed clients still cost at most about one write per device every 2-3 days. A wish carrying `received: true` (the recipient's local copy) is never stored again, a `claim` on a wish with no media skips its write, and identical crash reports within 10 minutes are not rewritten. With the ~365 devices seen so far that is well under 200 analytics writes per day, far below the 1,000/day limit.
+- **Quota errors**: if the daily KV write quota is ever reached, the API answers `503 {"error":"busy","retry":true}` (JSON, no-store) instead of Cloudflare's HTML exception page; clients treat it as a normal failed publish/claim.
 - If traffic grows past the free tier, the paid Workers plan removes these limits (KV included).
 
 The app side lives in `wishora/js/cloud-config.js` (public base URL) and `wishora/js/core/cloud.js` (publish / fetch / claim).
@@ -40,6 +41,22 @@ The app side lives in `wishora/js/cloud-config.js` (public base URL) and `wishor
 robocopy "..\wishora" public /E /XD tests
 wrangler pages deploy public --project-name wishora-app --branch main
 ```
+
+## Secondary deployment (wishora-aj6.pages.dev)
+
+The Pages project `wishora` serves the same app at the **domain root** (no
+`/wishora/` path) and uses itself as both the API base and the receiver-link
+domain. It shares the same `WISHORA_KV` namespace, so wishes and analytics are
+common to both deployments.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File deploy-mirror.ps1
+```
+
+The script copies `../wishora` (without `tests`) and `functions/` into
+`.mirror/`, points `cloud-config.js` at `https://wishora-aj6.pages.dev`, writes
+the Pages config with the shared KV binding, and runs
+`wrangler pages deploy public --project-name wishora --branch main`.
 
 ## Recreate the infrastructure from scratch
 

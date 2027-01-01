@@ -1,0 +1,7 @@
+name = "wishora"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "./public"
+
+[[kv_namespaces]]
+binding = "WISHORA_KV"
+id = "6725a236c8e542459622c06591270e54"

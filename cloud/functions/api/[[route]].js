@@ -22,8 +22,13 @@
      and claim/overwrite are visible immediately in every location.
    - Clients report analytics at most once per device every 3 days (batched card counts).
      The server also skips rewriting a visitor record that was written within the last
-     20 hours, so older installed clients (which call track/card on every open) still
-     cost at most about one write per device per day. */
+     60 hours, so older installed clients (which call track/card on every open) still
+     cost at most about one write per device every 2-3 days.
+   - The visitor report never writes: records without metadata are read, not migrated.
+   - A wish carrying received:true is the recipient's local copy and is not stored.
+   - claim() on a wish with no media deletes nothing, so it skips its write.
+   - KV quota errors are returned as JSON 503 {"error":"busy"} instead of an HTML
+     exception page, so clients can treat it as a normal failure. */
 const CORS_BASE = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
@@ -33,7 +38,7 @@ const ID = /^[A-Za-z0-9_-]{10,40}$/;
 const VID = /^[A-Za-z0-9_-]{8,64}$/;
 const MAX_BYTES = 24 * 1024 * 1024;   // KV value limit is 25 MB
 const REPORT_MAX_AGE = 300;           // cache: report recomputed at most every 5 min
-const GEO_MIN_WRITE_GAP = 20 * 60 * 60 * 1000; // skip rewriting a visitor record younger than 20h
+const GEO_MIN_WRITE_GAP = 60 * 60 * 60 * 1000; // skip rewriting a visitor record younger than 60h
 
 function json(obj, status, maxAge) {
   var headers = Object.assign({ 'Content-Type': 'application/json; charset=utf-8' }, CORS_BASE);
@@ -181,9 +186,10 @@ async function geoRoutes(request, env, kv, action, id) {
     var cache = edgeCache();
     var ck = cache ? cacheRequest(request, '/__cache/geo/report/v2') : null;
     if (cache) { try { var hit = await cache.match(ck); if (hit) return hit; } catch (e) { } }
-    /* One list() call (paginated) returns every record from key metadata. Older
-       records written before metadata existed have none: they are fetched and
-       migrated below (and also gain metadata on their device's next visit). */
+    /* One list() call (paginated) returns every record from key metadata. A few
+       records written before metadata existed have none: they are read (never
+       rewritten - a metadata backfill here would cost up to 40 KV writes per
+       cache rebuild, per edge location, and exhaust the daily write quota). */
     var users = [], legacy = [], cursor = null, guard = 0;
     do {
       var page = await kv.list({ prefix: 'geo:u:', cursor: cursor || undefined });
@@ -194,11 +200,10 @@ async function geoRoutes(request, env, kv, action, id) {
       });
       cursor = page.list_complete ? null : page.cursor;
     } while (cursor && ++guard < 20 && (users.length + legacy.length) < 10000);
-    /* Legacy records (no metadata yet): read them in parallel batches and write the
-       metadata back for a bounded number per rebuild (MIGRATE_PER_REBUILD), so the
-       one-time migration spreads over a few cache misses instead of spending writes
-       in one burst. After that a rebuild is one list() call and zero gets. */
-    var MIGRATE_PER_REBUILD = 40, BATCH = 40, backfills = [];
+    /* Legacy records (metadata-less): read-only fallback. Reads are cheap
+       (100,000/day); writes are the scarce resource. Such a record gains
+       metadata on its device's next visit anyway. */
+    var BATCH = 40;
     for (var start = 0; start < legacy.length && start < 400; start += BATCH) {
       var batch = legacy.slice(start, start + BATCH);
       var vals = await Promise.all(batch.map(function (k) {
@@ -211,10 +216,8 @@ async function geoRoutes(request, env, kv, action, id) {
         try { o2 = JSON.parse(r); } catch (e) { }
         if (!o2 || !o2.label) continue;
         users.push(o2);
-        if (start + j < MIGRATE_PER_REBUILD) backfills.push(putVisitor(kv, batch[j], o2).catch(function () { }));
       }
     }
-    if (backfills.length) await Promise.all(backfills);
     users.sort(function (a, b) { return (b.lastSeen || 0) - (a.lastSeen || 0); });
     var res = json({ ok: true, generatedAt: Date.now(), total: users.length, users: users }, 200, REPORT_MAX_AGE);
     if (cache) { try { await cache.put(ck, res.clone()); } catch (e) { } }
@@ -223,7 +226,7 @@ async function geoRoutes(request, env, kv, action, id) {
   return json({ error: 'method not allowed' }, 405);
 }
 
-export async function onRequest(context) {
+async function route(context) {
   const { request, env, params } = context;
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: Object.assign({ 'Cache-Control': 'no-store' }, CORS_BASE) });
   const seg = Array.isArray(params.route) ? params.route : String(params.route || '').split('/').filter(Boolean);
@@ -260,6 +263,10 @@ export async function onRequest(context) {
     try { body = await request.json(); } catch (e) { return json({ error: 'bad json' }, 400); }
     const wish = body && body.wish, wid = String((body && body.id) || (wish && wish.id) || '');
     if (!wish || !ID.test(wid)) return json({ error: 'bad id' }, 400);
+    /* A received:true wish is the recipient's local copy of somebody else's wish
+       (its media may already have been claimed). Older clients re-upload it on
+       every boot; never store it, both for correctness and to save KV writes. */
+    if (wish.received === true) return json({ ok: true, id: wid, stored: false });
     const text = JSON.stringify(wish);
     if (text.length > MAX_BYTES) return json({ error: 'too large' }, 413);
     await kv.put('wish:' + wid, text);
@@ -286,10 +293,27 @@ export async function onRequest(context) {
     if (!raw) return json({ error: 'not found' }, 404);
     let wish;
     try { wish = JSON.parse(raw); } catch (e) { return json({ error: 'corrupt' }, 500); }
-    if (wish.data) { wish.data.photos = []; wish.data.voice = null; wish.data.song = null; }
+    var d = wish.data || {};
+    var hasMedia = !!((d.photos && d.photos.length) || d.voice || d.song);
+    /* Nothing to delete: don't spend a KV write on a text-only (or already
+       claimed) wish. Claiming is only about removing media from the cloud copy. */
+    if (!hasMedia) return json({ ok: true, claimed: false, empty: true });
+    d.photos = []; d.voice = null; d.song = null;
     wish.mediaClaimed = true; wish.mediaClaimedAt = Date.now();
     await kv.put('wish:' + id, JSON.stringify(wish));
     return json({ ok: true, claimed: true });
   }
   return json({ error: 'method not allowed' }, 405);
+}
+
+export async function onRequest(context) {
+  try {
+    return await route(context);
+  } catch (e) {
+    var msg = String((e && e.message) || e);
+    /* Free-plan KV quota reached: answer with JSON the client understands
+       instead of Cloudflare's HTML "Worker threw exception" page. */
+    if (/limit exceeded|quota|429/i.test(msg)) return json({ error: 'busy', retry: true }, 503);
+    return json({ error: 'server error' }, 500);
+  }
 }
