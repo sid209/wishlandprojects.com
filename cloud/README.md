@@ -22,7 +22,7 @@ Public address: **https://wishora-app.pages.dev**
 The free plan starts returning 429 for KV operations once a daily limit is reached. The API is written to stay well under it:
 
 - **Report**: every visitor record is stored as KV key metadata on `geo:u:<vid>`, so `GET /api/geo/report` is a single `list()` call (metadata comes back with the keys) instead of a list plus one `get()` per visitor, and no shared key gets rewritten (KV allows 1 write/second per key). Records written before metadata existed are read in parallel batches and get their metadata backfilled (at most 40 writes per rebuild, a one-time migration), after which they cost nothing either. The response is cached at the edge for 5 minutes (`REPORT_MAX_AGE`), so the dashboard's 60-second polling normally costs zero KV operations.
-- **Wishes**: `GET /api/wish/<id>` is cached at the edge for 10 minutes (`WISH_MAX_AGE`); `POST /api/wish` and `claim` purge that cache entry. Repeat opens of a shared link don't touch KV.
+- **Wishes**: `GET /api/wish/<id>` is a direct KV read with `Cache-Control: no-store` (one read per link open, well inside the 100,000/day read limit). It is deliberately not cached anywhere, so a `claim` or an edit by the sender is visible immediately in every location.
 - **Writes**: a device writes its `geo:u:<vid>` key once per day instead of on every app open; wishes received from a shared link are never re-uploaded (they live on the device only); identical crash reports within 10 minutes are not rewritten.
 - If traffic grows past the free tier, the paid Workers plan removes these limits (KV included).
 

@@ -13,11 +13,13 @@
    Wishes are addressed by the app's unguessable 128-bit ids (capability links).
 
    KV free-tier safety (1,000 writes + 1,000 lists + 100,000 reads per day):
-   - GET wish and GET report responses are cached at the edge (Cache API), so repeat
-     opens and the 60s dashboard polling don't touch KV.
-   - Each visitor record is stored as KV key metadata on geo:u:<vid>, so the report is
-     ONE list() call (metadata included) instead of a list + one get per visitor, and
-     no shared key is rewritten (KV allows only 1 write/second to the same key).
+   - GET /api/geo/report is cached in the Cache API for 5 minutes (per data center), so
+     the dashboard's 60s polling doesn't touch KV. Each visitor record is stored as KV
+     key metadata on geo:u:<vid>, so a rebuild is ONE list() call (metadata included)
+     instead of a list + one get per visitor, and no shared key is rewritten (KV
+     allows only 1 write/second to the same key).
+   - GET /api/wish/<id> is NOT cached (Cache-Control: no-store): one KV read per open,
+     and claim/overwrite are visible immediately in every location.
    - Clients report analytics at most once per device per day (batched card counts). */
 const CORS_BASE = {
   'Access-Control-Allow-Origin': '*',
@@ -27,8 +29,7 @@ const CORS_BASE = {
 const ID = /^[A-Za-z0-9_-]{10,40}$/;
 const VID = /^[A-Za-z0-9_-]{8,64}$/;
 const MAX_BYTES = 24 * 1024 * 1024;   // KV value limit is 25 MB
-const REPORT_MAX_AGE = 300;           // edge cache: report recomputed at most every 5 min
-const WISH_MAX_AGE = 600;             // edge cache: shared wish JSON kept 10 min
+const REPORT_MAX_AGE = 300;           // cache: report recomputed at most every 5 min
 
 function json(obj, status, maxAge) {
   var headers = Object.assign({ 'Content-Type': 'application/json; charset=utf-8' }, CORS_BASE);
@@ -43,16 +44,6 @@ function edgeCache() {
 function cacheRequest(request, path) {
   var origin = new URL(request.url).origin;
   return new Request(origin + path, { method: 'GET' });
-}
-/* The wish cache key is the real /api/wish/<id> URL (no query string), so the Cache
-   API entry and any CDN entry for that URL are the same object and one delete purges both. */
-function wishCacheRequest(request, id) {
-  return cacheRequest(request, '/api/wish/' + id);
-}
-async function purgeWishCache(request, id) {
-  var cache = edgeCache();
-  if (!cache) return;
-  try { await cache.delete(wishCacheRequest(request, id)); } catch (e) { }
 }
 
 function clean(v, max) {
@@ -262,27 +253,21 @@ export async function onRequest(context) {
     const text = JSON.stringify(wish);
     if (text.length > MAX_BYTES) return json({ error: 'too large' }, 413);
     await kv.put('wish:' + wid, text);
-    await purgeWishCache(request, wid);
     return json({ ok: true, id: wid });
   }
   if (!id || !ID.test(id)) return json({ error: 'bad id' }, 400);
 
-  /* read (edge-cached: repeat opens of a shared link don't touch KV) */
+  /* read: always straight from KV (no-store), so a claim or edit is visible at once */
   if (!action && request.method === 'GET') {
-    var cache = edgeCache();
-    var ck = cache ? wishCacheRequest(request, id) : null;
-    if (cache) { try { var hit = await cache.match(ck); if (hit) return hit; } catch (e) { } }
     const raw = await kv.get('wish:' + id);
     if (!raw) return json({ error: 'not found' }, 404);
-    const res = new Response(raw, {
+    return new Response(raw, {
       status: 200,
       headers: Object.assign({
         'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'public, max-age=' + WISH_MAX_AGE
+        'Cache-Control': 'no-store'
       }, CORS_BASE)
     });
-    if (cache) { try { await cache.put(ck, res.clone()); } catch (e) { } }
-    return res;
   }
 
   /* first-open claim: delete the media from the cloud copy (saves storage) */
@@ -294,7 +279,6 @@ export async function onRequest(context) {
     if (wish.data) { wish.data.photos = []; wish.data.voice = null; wish.data.song = null; }
     wish.mediaClaimed = true; wish.mediaClaimedAt = Date.now();
     await kv.put('wish:' + id, JSON.stringify(wish));
-    await purgeWishCache(request, id);
     return json({ ok: true, claimed: true });
   }
   return json({ error: 'method not allowed' }, 405);
