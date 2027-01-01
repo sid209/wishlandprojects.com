@@ -3,13 +3,14 @@
    approximate city/country (rounded) from the connection and stores it in KV.
    Visitors who send Do Not Track are not counted.
    To stay well inside the Cloudflare KV free tier (1,000 writes/day) a device reports
-   at most once every 24 hours; shared-card opens are counted locally and ride along
-   with that daily report instead of making their own write. */
+   at most once every 3 days (72 hours); shared-card opens are counted locally and ride
+   along with that report instead of making their own write. */
 (function () {
   'use strict';
   var W = window.W = window.W || {};
   var DAY = 24 * 60 * 60 * 1000;
-  var AT_KEY = 'wishora.geo.at';       // timestamp of the last successful daily report
+  var REPORT_EVERY = 3 * DAY;          // 72 hours between reports per device
+  var AT_KEY = 'wishora.geo.at';       // timestamp of the last successful report
   var CARDS_KEY = 'wishora.geo.cards'; // shared-card opens waiting to be reported
 
   function newId() {
@@ -46,8 +47,8 @@
 
   W.geo = {
     id: visitorId,
-    /* Record this device for today. Sends at most one request per 24 hours, so
-       calling it on every boot is safe and cheap. opts.force skips the daily cap.
+    /* Record this device's visit. Sends at most one request every 72 hours, so
+       calling it on every boot is safe and cheap. opts.force skips the cap.
        Resolves false when throttled/offline/disabled/opted out and never throws. */
     track: function (opts) {
       try {
@@ -56,7 +57,7 @@
         var v = visitorId();
         if (!v) return Promise.resolve(false);
         var force = !!(opts && opts.force);
-        if (!force && Date.now() - num(AT_KEY) < DAY) return Promise.resolve(false);
+        if (!force && Date.now() - num(AT_KEY) < REPORT_EVERY) return Promise.resolve(false);
         var cards = pendingCards();
         return fetch(W.cloud.base() + '/api/geo/track', {
           method: 'POST',
@@ -72,7 +73,7 @@
     },
 
     /* Count one "shared card open" on this device. The count is stored locally and
-       sent with the next daily track() call (no separate KV read/write per open). */
+       sent with the next track() report (no separate KV read/write per open). */
     trackCard: function () {
       try {
         if (!W.cloud || !W.cloud.enabled || !W.cloud.enabled()) return Promise.resolve(false);
