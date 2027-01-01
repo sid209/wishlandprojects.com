@@ -172,8 +172,8 @@ async function geoRoutes(request, env, kv, action, id) {
     var ck = cache ? cacheRequest(request, '/__cache/geo/report/v2') : null;
     if (cache) { try { var hit = await cache.match(ck); if (hit) return hit; } catch (e) { } }
     /* One list() call (paginated) returns every record from key metadata. Older
-       records written before metadata existed have none, so fall back to a get()
-       for those few keys (bounded) - they gain metadata on their next visit. */
+       records written before metadata existed have none: they are fetched and
+       migrated below (and also gain metadata on their device's next visit). */
     var users = [], legacy = [], cursor = null, guard = 0;
     do {
       var page = await kv.list({ prefix: 'geo:u:', cursor: cursor || undefined });
