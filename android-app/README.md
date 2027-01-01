@@ -1,6 +1,6 @@
 # Wishora Android (WebView wrapper)
 
-Native Android shell around the Wishora web app (v7.10). The entire web app is
+Native Android shell around the Wishora web app (v7.41). The entire web app is
 bundled in `app/src/main/assets/www/` and served inside a WebView through
 `WebViewAssetLoader` at:
 
@@ -74,4 +74,4 @@ robocopy ..\wishora app\src\main\assets\www /E /MIR
   device and inside this app (same honest limit as the web version).
 - The service worker registers but adds little on top of bundled assets; it is
   harmless (network-first, falls back to cache).
-- `targetSdk 36`, `minSdk 24` (Android 7.0+), versionCode 3 (7.10), 16 KB page-size compliant.
+- `targetSdk 36`, `minSdk 24` (Android 7.0+), versionCode 4 (7.41), 16 KB page-size compliant.

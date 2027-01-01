@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var W = window.W = window.W || {};
-  W.VERSION='7.39';
+  W.VERSION='7.41';
 
   /** Escape user text for safe HTML insertion. ALWAYS use this for user-entered strings. */
   W.esc = function (s) {

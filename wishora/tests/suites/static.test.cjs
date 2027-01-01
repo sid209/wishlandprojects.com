@@ -11,7 +11,7 @@ module.exports = {
     const exists = (p) => fs.existsSync(path.join(ROOT, p));
 
     /* ---- catalog self-validation + coverage ---- */
-    ctx.check('W.VERSION is 7.39', W.VERSION === '7.39', W.VERSION);
+    ctx.check('W.VERSION is 7.41', W.VERSION === '7.41', W.VERSION);
     ctx.check('catalog.validate() reports zero problems', C.validate().length === 0, JSON.stringify(C.validate()));
     const occKeys = Object.keys(C.occasions);
     ctx.check('9 occasions present', occKeys.length === 9, occKeys.join(','));
