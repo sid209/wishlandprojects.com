@@ -7,7 +7,7 @@
      POST /api/geo/track        body {vid, ver, cards?} -> anonymous daily visit + approximate
                                   area (from the edge request, rounded; no IP is stored)
      POST /api/geo/card         body {vid} -> legacy per-card counter (new clients batch card
-                                  opens into the 3-day track call)
+                                  opens into the 7-day track call)
      GET  /api/geo/report       -> anonymised visitor list for the public dashboard
      POST /api/crash            -> client crash report
    Wishes are addressed by the app's unguessable 128-bit ids (capability links).
@@ -18,9 +18,11 @@
      key metadata on geo:u:<vid>, so a rebuild is ONE list() call (metadata included)
      instead of a list + one get per visitor, and no shared key is rewritten (KV
      allows only 1 write/second to the same key).
-   - GET /api/wish/<id> is NOT cached (Cache-Control: no-store): one KV read per open,
-     and claim/overwrite are visible immediately in every location.
-   - Clients report analytics at most once per device every 3 days (batched card counts).
+   - GET /api/wish/<id> is cached in the Cache API for 30 seconds (per data center),
+     so repeated opens of the same link don't spend KV reads; a claim or edit is
+     visible within ~30 seconds. The response itself keeps Cache-Control: no-store
+     for the first fetch.
+   - Clients report analytics at most once per device every 7 days (batched card counts).
      The server also skips rewriting a visitor record that was written within the last
      60 hours, so older installed clients (which call track/card on every open) still
      cost at most about one write per device every 2-3 days.
@@ -53,6 +55,25 @@ function edgeCache() {
 function cacheRequest(request, path) {
   var origin = new URL(request.url).origin;
   return new Request(origin + path, { method: 'GET' });
+}
+
+/* Simple per-IP rate limit (in-memory per isolate): at most RATE_LIMIT calls
+   per RATE_WINDOW ms. Protects the KV read budget from abusive clients. */
+var RATE_LIMIT = 60;
+var RATE_WINDOW = 60 * 1000;
+var rateHits = new Map();
+
+function clientIp(request) {
+  try { return (request.cf && request.cf.ip) || request.headers.get('cf-connecting-ip') || 'unknown'; } catch (e) { return 'unknown'; }
+}
+
+async function rateLimited(request) {
+  var ip = clientIp(request);
+  var now = Date.now();
+  var arr = (rateHits.get(ip) || []).filter(function (t) { return now - t < RATE_WINDOW; });
+  arr.push(now);
+  rateHits.set(ip, arr);
+  return arr.length > RATE_LIMIT;
 }
 
 function clean(v, max) {
@@ -274,17 +295,27 @@ async function route(context) {
   }
   if (!id || !ID.test(id)) return json({ error: 'bad id' }, 400);
 
-  /* read: always straight from KV (no-store), so a claim or edit is visible at once */
+  /* read: straight from KV, with a 30-second Cache API entry per data center
+     (the response itself keeps Cache-Control: no-store for the first fetch), so
+     repeated opens of the same link don't spend KV reads; a claim or edit is
+     visible within ~30 seconds. */
   if (!action && request.method === 'GET') {
+    var cache = edgeCache();
+    var ck = cacheRequest(request, new URL(request.url).pathname);
+    if (cache) {
+      try { var hit = await cache.match(ck); if (hit) return hit; } catch (e) { }
+    }
     const raw = await kv.get('wish:' + id);
     if (!raw) return json({ error: 'not found' }, 404);
-    return new Response(raw, {
+    var res = new Response(raw, {
       status: 200,
       headers: Object.assign({
         'Content-Type': 'application/json; charset=utf-8',
         'Cache-Control': 'no-store'
       }, CORS_BASE)
     });
+    if (cache) { try { await cache.put(ck, res.clone()); } catch (e) { } }
+    return res;
   }
 
   /* first-open claim: delete the media from the cloud copy (saves storage) */
@@ -308,6 +339,9 @@ async function route(context) {
 
 export async function onRequest(context) {
   try {
+    if (context.request.method !== 'OPTIONS' && await rateLimited(context.request)) {
+      return json({ error: 'rate limited' }, 429);
+    }
     return await route(context);
   } catch (e) {
     var msg = String((e && e.message) || e);

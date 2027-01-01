@@ -3,13 +3,13 @@
    approximate city/country (rounded) from the connection and stores it in KV.
    Visitors who send Do Not Track are not counted.
    To stay well inside the Cloudflare KV free tier (1,000 writes/day) a device reports
-   at most once every 3 days (72 hours); shared-card opens are counted locally and ride
-   along with that report instead of making their own write. */
+   at most once every 7 days (168 hours); shared-card opens are counted locally and
+   ride along with that report instead of making their own write. */
 (function () {
   'use strict';
   var W = window.W = window.W || {};
   var DAY = 24 * 60 * 60 * 1000;
-  var REPORT_EVERY = 3 * DAY;          // 72 hours between reports per device
+  var REPORT_EVERY = 7 * DAY;          // 168 hours between reports per device
   var AT_KEY = 'wishora.geo.at';       // timestamp of the last successful report
   var CARDS_KEY = 'wishora.geo.cards'; // shared-card opens waiting to be reported
 
@@ -47,7 +47,7 @@
 
   W.geo = {
     id: visitorId,
-    /* Record this device's visit. Sends at most one request every 72 hours, so
+    /* Record this device's visit. Sends at most one request every 7 days, so
        calling it on every boot is safe and cheap. opts.force skips the cap.
        Resolves false when throttled/offline/disabled/opted out and never throws. */
     track: function (opts) {
