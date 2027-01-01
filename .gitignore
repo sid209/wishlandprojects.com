@@ -1,0 +1,3 @@
+# build output / local state
+cloud/.mirror/
+cloud/.wrangler/cache/
