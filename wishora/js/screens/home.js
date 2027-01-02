@@ -8,7 +8,8 @@
 
   /* Standalone games that ship with the app: just links to the submitted files (not themes). */
   var GAMES = [
-    { key: 'newyear', name: 'New Year', href: 'themes/newyear/index.html', sw: ['#ffd36e', '#141a52'] },
+    /* TEMP: first New Year game hidden on the device for QA
+    { key: 'newyear', name: 'New Year', href: 'themes/newyear/index.html', sw: ['#ffd36e', '#141a52'] }, */
     { key: 'island', name: 'Island New Year', href: 'island-newyear/index.html', sw: ['#1d3a6e', '#ffd36e'] }
   ];
 
