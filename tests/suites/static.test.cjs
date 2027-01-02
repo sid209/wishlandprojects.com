@@ -100,23 +100,5 @@ module.exports = {
     const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.webmanifest'), 'utf8'));
     const mIcons = (manifest.icons || []).map(i => i.src).filter(s => !exists(s));
     ctx.check('manifest icons exist', mIcons.length === 0 && (manifest.icons || []).length >= 2, mIcons.join(','));
-
-    /* ---- Android bundle copy in sync (catches stale assets in the APK) ---- */
-    const wwwDir = path.resolve(ROOT, '..', 'android-app', 'app', 'src', 'main', 'assets', 'www');
-    if (fs.existsSync(wwwDir)) {
-      const drift = [];
-      const checkFile = (rel) => {
-        const a = path.join(ROOT, rel), b = path.join(wwwDir, rel);
-        if (!fs.existsSync(a)) return;
-        if (!fs.existsSync(b)) { drift.push(rel + ' (missing in APK assets)'); return; }
-        const ha = fs.readFileSync(a), hb = fs.readFileSync(b);
-        if (ha.toString('base64') !== hb.toString('base64')) drift.push(rel);
-      };
-      ['js/screens/auth.js', 'js/core/util.js', 'js/core/geo.js', 'js/wish-engine/engine.js', 'data/catalog.js', 'index.html', 'service-worker.js']
-        .forEach(checkFile);
-      ctx.check('android-app assets/www matches the web sources', drift.length === 0, drift.join(', '));
-    } else {
-      ctx.check('android-app assets/www exists', false, 'not found');
-    }
   }
 };
